@@ -1,0 +1,279 @@
+{
+  "source": "/Users/tranthanhlam/.codex/config.toml",
+  "servers": {
+    "confluence": {
+      "enabled": true,
+      "command": "/Users/tranthanhlam/.local/bin/uvx",
+      "args": [
+        "--with",
+        "atlassian-python-api==4.0.7",
+        "mcp-atlassian==0.23.0",
+        "--confluence-url",
+        "https://wiki.younetco.com",
+        "[REDACTED: sensitive argument]",
+        "[REDACTED]"
+      ],
+      "cwd": null,
+      "env": {
+        "NO_COLOR": "[REDACTED]"
+      },
+      "env_vars": [],
+      "startup_timeout_sec": null,
+      "tool_timeout_sec": null,
+      "tools": {
+        "confluence_create_page": {
+          "approval_mode": "approve"
+        },
+        "confluence_update_page_section": {
+          "approval_mode": "approve"
+        },
+        "confluence_upload_attachment": {
+          "approval_mode": "approve"
+        }
+      }
+    },
+    "google_sheets": {
+      "enabled": true,
+      "command": "uvx",
+      "args": [
+        "--with",
+        "mcp>=1.8,<2",
+        "mcp-google-sheets@latest",
+        "--include-tools",
+        "get_sheet_data,update_cells,list_spreadsheets,list_sheets,batch_update"
+      ],
+      "cwd": null,
+      "env": {
+        "SERVICE_ACCOUNT_PATH": "[REDACTED]"
+      },
+      "env_vars": [],
+      "startup_timeout_sec": null,
+      "tool_timeout_sec": null,
+      "tools": null
+    },
+    "jira": {
+      "enabled": true,
+      "command": "npx",
+      "args": [
+        "-y",
+        "@fastmcp-me/jira-mcp"
+      ],
+      "cwd": "/Users/tranthanhlam/.codex/logs/jira-mcp",
+      "env": {
+        "JIRA_API_TOKEN": "[REDACTED]",
+        "JIRA_BASE_URL": "[REDACTED]",
+        "JIRA_USER_EMAIL": "[REDACTED]"
+      },
+      "env_vars": [],
+      "startup_timeout_sec": null,
+      "tool_timeout_sec": null,
+      "tools": {
+        "jira_get_issue": {
+          "approval_mode": "approve"
+        }
+      }
+    },
+    "computer-use": {
+      "enabled": false,
+      "command": "./Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient",
+      "args": [
+        "mcp"
+      ],
+      "cwd": ".",
+      "env": {},
+      "env_vars": [],
+      "startup_timeout_sec": null,
+      "tool_timeout_sec": null,
+      "tools": null
+    },
+    "node_repl": {
+      "enabled": true,
+      "command": "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node_repl",
+      "args": [],
+      "cwd": null,
+      "env": {
+        "NODE_REPL_NATIVE_PIPE_CONNECT_TIMEOUT_MS": "[REDACTED]",
+        "NODE_REPL_NODE_MODULE_DIRS": "[REDACTED]",
+        "NODE_REPL_NODE_PATH": "[REDACTED]",
+        "NODE_REPL_TRUSTED_CODE_PATHS": "[REDACTED]",
+        "CODEX_HOME": "[REDACTED]",
+        "BROWSER_USE_AVAILABLE_BACKENDS": "[REDACTED]",
+        "BROWSER_USE_TINYSKY_ENABLED": "[REDACTED]",
+        "NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER": "[REDACTED]",
+        "NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME": "[REDACTED]",
+        "NODE_REPL_INSTRUCTIONS_USE_CASE_COMPUTER_USE": "[REDACTED]",
+        "BROWSER_USE_CODEX_APP_BUILD_FLAVOR": "[REDACTED]",
+        "BROWSER_USE_CODEX_APP_VERSION": "[REDACTED]",
+        "NODE_REPL_TRUSTED_SERVICES": "[REDACTED]",
+        "SKY_CUA_SERVICE_PATH": "[REDACTED]",
+        "CODEX_CLI_PATH": "[REDACTED]",
+        "NODE_REPL_LAZY_TRUSTED_WORKER": "[REDACTED]",
+        "SKY_ENABLE_AUDIO": "[REDACTED]",
+        "NODE_REPL_ENABLE_AUDIO": "[REDACTED]",
+        "SKY_AUDIO_MODEL_ALLOWLIST": "[REDACTED]"
+      },
+      "env_vars": [
+        "BROWSER_USE_ACCESS_EXECUTOR_ID",
+        "BROWSER_USE_ACCESS_PIPE_PATH",
+        "BROWSER_USE_ACCESS_VERIFYING_IDENTITY",
+        "CODEX_APP_RUNTIME_CLI_PATH"
+      ],
+      "startup_timeout_sec": 120,
+      "tool_timeout_sec": null,
+      "tools": null
+    },
+    "clickhouse_testing": {
+      "enabled": true,
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/clickhouse_testing.py"
+      ],
+      "cwd": null,
+      "env": {},
+      "env_vars": [],
+      "startup_timeout_sec": null,
+      "tool_timeout_sec": null,
+      "tools": null
+    },
+    "mongodb_testing": {
+      "enabled": true,
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/mongodb_testing.py"
+      ],
+      "cwd": null,
+      "env": {},
+      "env_vars": [],
+      "startup_timeout_sec": null,
+      "tool_timeout_sec": null,
+      "tools": null
+    },
+    "mysql_testing": {
+      "enabled": true,
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/mysql_testing.py"
+      ],
+      "cwd": null,
+      "env": {},
+      "env_vars": [],
+      "startup_timeout_sec": null,
+      "tool_timeout_sec": null,
+      "tools": null
+    },
+    "airflow_testing": {
+      "enabled": true,
+      "command": "/Users/tranthanhlam/.local/bin/uv",
+      "args": [
+        "run",
+        "--with",
+        "mcp>=1.8,<2",
+        "python",
+        "/Users/tranthanhlam/.codex/mcp-wrappers/airflow_testing.py"
+      ],
+      "cwd": null,
+      "env": {},
+      "env_vars": [],
+      "startup_timeout_sec": 60,
+      "tool_timeout_sec": null,
+      "tools": null
+    },
+    "redis_identity_staging": {
+      "enabled": true,
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/redis_identity_pod.py",
+        "[REDACTED: sensitive argument]"
+      ],
+      "cwd": null,
+      "env": {},
+      "env_vars": [],
+      "startup_timeout_sec": 10,
+      "tool_timeout_sec": 45,
+      "tools": null
+    },
+    "redis_topicpost_staging": {
+      "enabled": true,
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/redis_staging.py",
+        "[REDACTED: sensitive argument]"
+      ],
+      "cwd": null,
+      "env": {},
+      "env_vars": [],
+      "startup_timeout_sec": 10,
+      "tool_timeout_sec": 20,
+      "tools": null
+    },
+    "redis_ecishops_staging": {
+      "enabled": true,
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/redis_staging.py",
+        "[REDACTED: sensitive argument]"
+      ],
+      "cwd": null,
+      "env": {},
+      "env_vars": [],
+      "startup_timeout_sec": 10,
+      "tool_timeout_sec": 20,
+      "tools": null
+    },
+    "solr_master_staging": {
+      "enabled": true,
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/solr_staging.py",
+        "[REDACTED: sensitive argument]"
+      ],
+      "cwd": null,
+      "env": {},
+      "env_vars": [],
+      "startup_timeout_sec": 10,
+      "tool_timeout_sec": 20,
+      "tools": null
+    },
+    "solr_topic_staging": {
+      "enabled": true,
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/solr_staging.py",
+        "[REDACTED: sensitive argument]"
+      ],
+      "cwd": null,
+      "env": {},
+      "env_vars": [],
+      "startup_timeout_sec": 10,
+      "tool_timeout_sec": 20,
+      "tools": null
+    },
+    "solr_eci_staging": {
+      "enabled": true,
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/solr_staging.py",
+        "[REDACTED: sensitive argument]"
+      ],
+      "cwd": null,
+      "env": {},
+      "env_vars": [],
+      "startup_timeout_sec": 10,
+      "tool_timeout_sec": 20,
+      "tools": null
+    },
+    "clickhouse_staging": {
+      "enabled": true,
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/clickhouse_staging_pod.py"
+      ],
+      "cwd": null,
+      "env": {},
+      "env_vars": [],
+      "startup_timeout_sec": 15,
+      "tool_timeout_sec": 50,
+      "tools": null
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "scope": "Mẫu mô phỏng · Review thiết kế TC_EDIT_001 và TC_EDIT_002 trên bản nháp 1.",
+  "sources": "AC-01 mục Quyền sửa, Sheet Cases dòng 2–3, dữ liệu minh họa.",
+  "limits": "Chưa có quyết định về phiên hết hạn. Chưa thực thi.",
+  "complete": false,
+  "next_step": "QC bổ sung kiểm tra dữ liệu sau tải lại và hỏi BA về phiên hết hạn.",
+  "findings": [
+    {"id":"F01","severity":"MAJOR","location":"Cases!H3 · TC_EDIT_002","issue":"Expected chỉ kiểm thông báo từ chối.","source":"AC-01 §2 yêu cầu giá trị không đổi.","impact":"Có thể bỏ sót việc vẫn ghi dữ liệu.","fix":"Sau khi bị từ chối, tải lại và so với giá trị trước thao tác.","owner":"QC"},
+    {"id":"Q01","severity":"NEED_CONFIRM","location":"AC-01 · phiên hết hạn","issue":"AC chưa nêu cách xử lý bản nháp.","source":"AC-01 §2","impact":"Chưa chấm được việc giữ bản nháp sau đăng nhập lại.","fix":"Sau khi đăng nhập lại có giữ nội dung chưa lưu không?","owner":"BA"}
+  ],
+  "coverage": [
+    {"ac":"AC-01","variant":"Có quyền","source":"AC-01 §1","status":"COVERED","tc":"TC_EDIT_001","assertion":"Tải lại thấy giá trị mới."},
+    {"ac":"AC-01","variant":"Chỉ đọc","source":"AC-01 §2","status":"PARTIAL","tc":"TC_EDIT_002","assertion":"Đã kiểm thông báo, thiếu xác minh giá trị cũ."},
+    {"ac":"AC-01","variant":"Phiên hết hạn","source":"AC-01 §2","status":"UNKNOWN","tc":"—","assertion":"Đợi Q01."}
+  ]
+}

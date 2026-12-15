@@ -1,0 +1,80 @@
+{
+  "mcpServers": {
+    "clickhouse_testing": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/clickhouse_testing.py"
+      ]
+    },
+    "mongodb_testing": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/mongodb_testing.py"
+      ]
+    },
+    "mysql_testing": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/mysql_testing.py"
+      ]
+    },
+    "airflow_testing": {
+      "command": "/Users/tranthanhlam/.local/bin/uv",
+      "args": [
+        "run",
+        "--with",
+        "mcp>=1.8,<2",
+        "python",
+        "/Users/tranthanhlam/.codex/mcp-wrappers/airflow_testing.py"
+      ]
+    },
+    "redis_identity_staging": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/redis_identity_pod.py",
+        "[REDACTED: sensitive argument]"
+      ]
+    },
+    "redis_topicpost_staging": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/redis_staging.py",
+        "[REDACTED: sensitive argument]"
+      ]
+    },
+    "redis_ecishops_staging": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/redis_staging.py",
+        "[REDACTED: sensitive argument]"
+      ]
+    },
+    "solr_master_staging": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/solr_staging.py",
+        "[REDACTED: sensitive argument]"
+      ]
+    },
+    "solr_topic_staging": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/solr_staging.py",
+        "[REDACTED: sensitive argument]"
+      ]
+    },
+    "solr_eci_staging": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/solr_staging.py",
+        "[REDACTED: sensitive argument]"
+      ]
+    },
+    "clickhouse_staging": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "/Users/tranthanhlam/.codex/mcp-wrappers/clickhouse_staging_pod.py"
+      ]
+    }
+  }
+}
