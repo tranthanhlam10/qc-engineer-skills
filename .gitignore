@@ -5,3 +5,10 @@ __pycache__/
 *.pyc
 .DS_Store
 .venv/
+
+# Agent configuration and real test data
+*.env
+*mcp*config*.json
+!*redacted*.json
+**/secrets/**
+work/**/03-data/*.real.*
