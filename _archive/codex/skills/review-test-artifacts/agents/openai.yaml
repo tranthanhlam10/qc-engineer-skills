@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Test Plan & Test Cases"
+  short_description: "Rà TP, TC, độ bao phủ AC và đề xuất cách sửa"
+  default_prompt: "Dùng $review-test-artifacts để review TP hoặc TC theo yêu cầu đã chốt, chỉ ra vị trí lỗi, tác động và cách sửa."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Requirements"
+  short_description: "Rà spec BA–Dev và xếp câu hỏi theo rủi ro"
+  default_prompt: "Dùng $review-requirements để rà yêu cầu của ticket, đối chiếu quyết định BA–Dev và lập danh sách Need Confirm theo rủi ro."

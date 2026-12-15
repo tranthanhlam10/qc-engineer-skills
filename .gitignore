@@ -12,3 +12,4 @@ __pycache__/
 !*redacted*.json
 **/secrets/**
 work/**/03-data/*.real.*
+mcp.log
