@@ -1,0 +1,484 @@
+---
+schema_version: 1
+scope: Tài khoản CLI hiện dùng trên máy, không lưu định danh cá nhân. Kiểm kê lại
+  khi đổi tài khoản.
+policy:
+  environments:
+  - testing
+  - staging
+  external_write: Xem trước và chờ xác nhận theo AGENTS.md.
+  quota_independence: unknown
+  mcp_access: Danh sách cấu hình. Chưa xác minh kết nối hay quyền đọc, ghi.
+  tier: Chờ benchmark 6.10. L0 dành cho script.
+  efforts: Chỉ ghi mức có bằng chứng theo ID. Mức đã chọn trong Claude không xác nhận
+    mức hỗ trợ.
+agents:
+  codex:
+    account: local_default
+    auth: ChatGPT
+    cli_version: 0.160.1
+    checked_on: '2026-12-16'
+    source: "~/.codex/models_cache.json + ~/.codex/config.toml + codex --help"
+    select: codex -m <id> -c model_reasoning_effort="<effort>"
+    browser: Phiên desktop có CUA. MCP computer-use trong CLI bị tắt.
+    mcp:
+      configured:
+      - confluence
+      - google_sheets
+      - jira
+      - node_repl
+      - clickhouse_testing
+      - mongodb_testing
+      - mysql_testing
+      - airflow_testing
+      - redis_identity_staging
+      - redis_topicpost_staging
+      - redis_ecishops_staging
+      - solr_master_staging
+      - solr_topic_staging
+      - solr_eci_staging
+      - clickhouse_staging
+      disabled:
+      - computer-use
+    access: unknown
+    models:
+    - id: gpt-6.3-astra
+      status: listed_cache
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      - ultra
+      - persistent
+      tier: unknown
+      smoke_test: not_run
+    - id: gpt-6.2-astra
+      status: listed_cache
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      - ultra
+      tier: unknown
+      smoke_test: not_run
+    - id: gpt-6.2-sol
+      status: listed_cache
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      - ultra
+      tier: unknown
+      smoke_test: not_run
+    - id: gpt-6.1-terra
+      status: listed_cache
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      - ultra
+      tier: unknown
+      smoke_test: not_run
+    - id: gpt-6.1-sol
+      status: listed_cache
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      - ultra
+      tier: unknown
+      smoke_test: not_run
+    - id: gpt-6-astra
+      status: listed_cache
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      - ultra
+      tier: unknown
+      smoke_test: not_run
+    - id: gpt-6-sol
+      status: listed_cache
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      - ultra
+      tier: unknown
+      smoke_test: not_run
+    - id: gpt-6-luna
+      status: listed_cache
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      tier: unknown
+      smoke_test: not_run
+    - id: gpt-5.6-luna
+      status: listed_cache
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      tier: unknown
+      smoke_test: not_run
+    cache_at: '2026-12-16T08:10:59.822947Z'
+    default_model: gpt-6.3-astra
+    default_effort: medium
+    cli_sandbox: workspace-write
+    cli_approval: on-request
+    models_checked_on: '2026-12-16'
+  claude_code:
+    account: local_default
+    auth: claude.ai
+    cli_version: 2.1.311
+    checked_on: '2026-12-16'
+    source: Claude Code initialize → models[].resolvedModel + ~/.claude/settings.json
+      + ~/.claude.json (MCP)
+    select: claude --model <id> [--effort <effort>]
+    browser: unknown
+    mcp:
+      user:
+      - jira
+      - google-sheets
+      - confluence
+    access: unknown
+    models:
+    - id: claude-sonnet-5-5
+      status: listed_cli
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      tier: unknown
+      smoke_test: not_run
+      aliases:
+      - default
+      - sonnet
+      configured_effort: medium
+    - id: claude-opus-5-5
+      status: listed_cli
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      tier: unknown
+      smoke_test: not_run
+      aliases:
+      - opus
+      configured_effort: high
+    - id: claude-fable-5-2
+      status: listed_cli
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      tier: unknown
+      smoke_test: not_run
+      aliases: []
+      configured_effort: high
+    - id: claude-haiku-5-5
+      status: listed_cli
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      tier: unknown
+      smoke_test: not_run
+      aliases:
+      - haiku
+    - id: claude-fable-5-1
+      status: listed_cli
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      tier: unknown
+      smoke_test: not_run
+      aliases:
+      - fable
+    - id: claude-haiku-4-5-20251001
+      status: listed_cli
+      efforts: unknown
+      tier: unknown
+      smoke_test: not_run
+      aliases: []
+    - id: claude-sonnet-5
+      status: listed_cli
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      tier: unknown
+      smoke_test: not_run
+      aliases: []
+    - id: claude-opus-5
+      status: listed_cli
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      tier: unknown
+      smoke_test: not_run
+      aliases: []
+    - id: claude-fable-5
+      status: listed_cli
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      tier: unknown
+      smoke_test: not_run
+      aliases: []
+    - id: claude-opus-4-8
+      status: listed_cli
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      tier: unknown
+      smoke_test: not_run
+      aliases: []
+    - id: claude-opus-4-7
+      status: listed_cli
+      efforts:
+      - low
+      - medium
+      - high
+      - xhigh
+      - max
+      tier: unknown
+      smoke_test: not_run
+      aliases: []
+    - id: claude-opus-4-6
+      status: listed_cli
+      efforts:
+      - low
+      - medium
+      - high
+      - max
+      tier: unknown
+      smoke_test: not_run
+      aliases: []
+    - id: claude-sonnet-4-6
+      status: listed_cli
+      efforts:
+      - low
+      - medium
+      - high
+      - max
+      tier: unknown
+      smoke_test: not_run
+      aliases: []
+    default_alias: sonnet
+    cli_efforts:
+    - low
+    - medium
+    - high
+    - xhigh
+    - max
+    models_checked_on: '2026-12-16'
+  antigravity:
+    account: local_default
+    auth: unknown
+    cli_version: 1.5.9
+    checked_on: '2026-12-16'
+    source: agy models + agy --help + ~/.gemini/config/{mcp_config.json,plugins/qc-engineer-skills/mcp_config.json}
+    select: agy --model <id>
+    browser: Browser subagent theo kế hoạch, chưa kiểm tra trong CLI.
+    mcp:
+      global_config:
+      - clickhouse
+      - confluence
+      - google-sheets
+      - jira
+      plugin_config:
+      - clickhouse_testing
+      - mongodb_testing
+      - mysql_testing
+      - airflow_testing
+      - redis_identity_staging
+      - redis_topicpost_staging
+      - redis_ecishops_staging
+      - solr_master_staging
+      - solr_topic_staging
+      - solr_eci_staging
+      - clickhouse_staging
+    access: unknown
+    models:
+    - id: gemini-4-neon-high
+      status: listed_cli
+      efforts:
+      - high
+      tier: unknown
+      smoke_test: not_run
+      label: Gemini 4 Neon (High)
+    - id: gemini-4-neon-xhigh
+      status: listed_cli
+      efforts:
+      - xhigh
+      tier: unknown
+      smoke_test: not_run
+      label: Gemini 4 Neon (XHigh)
+    - id: gemini-4-neon-medium
+      status: listed_cli
+      efforts:
+      - medium
+      tier: unknown
+      smoke_test: not_run
+      label: Gemini 4 Neon (Medium)
+    - id: gemini-4-neon-low
+      status: listed_cli
+      efforts:
+      - low
+      tier: unknown
+      smoke_test: not_run
+      label: Gemini 4 Neon (Low)
+    - id: gemini-4-carbon-medium
+      status: listed_cli
+      efforts:
+      - medium
+      tier: unknown
+      smoke_test: not_run
+      label: Gemini 4 Carbon (Medium)
+    - id: gemini-4-carbon-high
+      status: listed_cli
+      efforts:
+      - high
+      tier: unknown
+      smoke_test: not_run
+      label: Gemini 4 Carbon (High)
+    - id: gemini-4-carbon-low
+      status: listed_cli
+      efforts:
+      - low
+      tier: unknown
+      smoke_test: not_run
+      label: Gemini 4 Carbon (Low)
+    - id: gemini-4-hydrogen-high
+      status: listed_cli
+      efforts:
+      - high
+      tier: unknown
+      smoke_test: not_run
+      label: Gemini 4 Hydrogen (High)
+    - id: gemini-4-hydrogen-xhigh
+      status: listed_cli
+      efforts:
+      - xhigh
+      tier: unknown
+      smoke_test: not_run
+      label: Gemini 4 Hydrogen (XHigh)
+    - id: gemini-4-hydrogen-medium
+      status: listed_cli
+      efforts:
+      - medium
+      tier: unknown
+      smoke_test: not_run
+      label: Gemini 4 Hydrogen (Medium)
+    - id: gemini-4-hydrogen-low
+      status: listed_cli
+      efforts:
+      - low
+      tier: unknown
+      smoke_test: not_run
+      label: Gemini 4 Hydrogen (Low)
+    - id: gemini-pro-orchestrator-neon
+      status: listed_cli
+      efforts: unknown
+      tier: unknown
+      smoke_test: not_run
+      label: Orchestrator (Neon)
+    - id: gemini-pro-orchestrator
+      status: listed_cli
+      efforts: unknown
+      tier: unknown
+      smoke_test: not_run
+      label: Orchestrator (Carbon)
+    - id: gemini-pro-orchestrator-argon
+      status: listed_cli
+      efforts: unknown
+      tier: unknown
+      smoke_test: not_run
+      label: Orchestrator (Argon)
+    - id: claude-opus-5-5-low
+      status: listed_cli
+      efforts:
+      - low
+      tier: unknown
+      smoke_test: not_run
+      label: Claude Opus 5.5 (Low)
+    - id: claude-opus-5-5-medium
+      status: listed_cli
+      efforts:
+      - medium
+      tier: unknown
+      smoke_test: not_run
+      label: Claude Opus 5.5 (Medium)
+    - id: claude-opus-5-5-high
+      status: listed_cli
+      efforts:
+      - high
+      tier: unknown
+      smoke_test: not_run
+      label: Claude Opus 5.5 (High)
+    - id: claude-sonnet-5-5-low
+      status: listed_cli
+      efforts:
+      - low
+      tier: unknown
+      smoke_test: not_run
+      label: Claude Sonnet 5.5 (Low)
+    - id: claude-sonnet-5-5-medium
+      status: listed_cli
+      efforts:
+      - medium
+      tier: unknown
+      smoke_test: not_run
+      label: Claude Sonnet 5.5 (Medium)
+    - id: claude-sonnet-5-5-high
+      status: listed_cli
+      efforts:
+      - high
+      tier: unknown
+      smoke_test: not_run
+      label: Claude Sonnet 5.5 (High)
+    environment_note: Chưa xác định môi trường của clickhouse global. Không dùng cho
+      tới khi xác minh.
+    models_checked_on: '2026-12-16'

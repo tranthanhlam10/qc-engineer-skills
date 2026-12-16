@@ -13,3 +13,4 @@ __pycache__/
 **/secrets/**
 work/**/03-data/*.real.*
 mcp.log
+work

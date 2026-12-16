@@ -33,3 +33,27 @@ Chạy từ thư mục gốc của repo trên macOS với Bash và Python 3.9 tr
 - `./scripts/sync.sh --check` kiểm tra liên kết, trả mã 1 nếu còn thay đổi cần áp dụng.
 
 Sửa nội dung trong `skills/` sẽ cập nhật file cho cả ba agent. Khi thêm skill mới hoặc di chuyển repo, chạy lại script. Script chỉ quản lý tên có trong nguồn và giữ các skill riêng của từng agent.
+
+## Mẫu làm việc theo ticket
+
+Từ thư mục gốc của repo, chạy lệnh sau với mã Jira của bạn.
+
+```bash
+./scripts/new-ticket.sh YNMPECA-9513
+```
+
+Script sao chép [mẫu ticket](templates/ticket/) vào `work/YNMPECA-9513/` và điền mã viết hoa vào [HANDOFF.md](templates/ticket/HANDOFF.md). Nếu thư mục đã tồn tại, script dừng để bạn tiếp tục từ nhật ký cũ. Lệnh chỉ tạo workspace trên máy, không gọi Jira hoặc chạy test.
+
+Để bắt đầu, mở agent tại repo và gửi yêu cầu sau với cùng mã ticket.
+
+> Đọc `work/YNMPECA-9513/HANDOFF.md`, thực hiện bước 1 và cập nhật nhật ký khi xong hoặc gặp vướng mắc.
+
+Hai skill review xuất báo cáo vào thư mục mới cho mỗi lượt. Ghi link bản đang dùng trong nhật ký. Backend và UI ghi hai file riêng rồi tổng hợp vào [04-results.md](templates/ticket/04-results.md). Lưu bằng chứng đã lọc theo loại trong `evidence/screenshots/`, `evidence/logs/` hoặc `evidence/queries/`.
+
+### Bàn giao giữa các agent
+
+Trong [HANDOFF.md](templates/ticket/HANDOFF.md), bảng tiến độ giữ liên kết tới bản đang dùng. Nhật ký giữ lịch sử từng lượt. Khi đổi agent, mở cùng thư mục repo và gửi yêu cầu như sau, thay mã mẫu bằng mã ticket thực tế.
+
+> Đọc `work/DEMO-1/HANDOFF.md` và tiếp tục bước 3b. Dùng bản test case được dẫn trong bảng tiến độ. Khi xong hoặc gặp vướng mắc, cập nhật hàng 3b, việc tiếp theo và thêm một mục nhật ký.
+
+Ví dụ khi backend chờ dữ liệu còn UI đã đủ điều kiện, đánh ⛔ ở 5a, ghi rõ dữ liệu cần bổ sung và người xử lý. Giữ 5b đang chạy và bàn giao riêng kết quả UI. Việc chuyển agent do người dùng thực hiện.

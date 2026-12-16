@@ -18,8 +18,10 @@ Trả lời và viết tài liệu bằng tiếng Việt, ngắn gọn, dễ hi�
 ## Bàn giao công việc theo ticket
 
 - Làm việc trong `work/<TICKET>/`. Trước khi bắt đầu, đọc `work/<TICKET>/HANDOFF.md`. Nếu đây là lượt đầu và chưa có file, tạo nhật ký trong thư mục ticket.
+- Khi nhận việc, áp dụng [quy tắc chọn context](rules/context-policy.md) để chọn đúng phiên bản trong HANDOFF.md và kiểm tra nguồn trước khi dùng lại bản tóm tắt.
 - Khi kết thúc hoặc bị chặn, cập nhật HANDOFF.md với thời điểm, agent, việc đã làm, kết quả, đường dẫn đầu ra, bước tiếp theo, agent đề xuất và điểm còn vướng.
 - Giữ nguyên đầu ra của agent khác. Nếu cần sửa, lưu phiên bản mới và ghi lý do trong HANDOFF.md.
+- Khi kết thúc mỗi lượt QC theo ticket, ghi metadata theo [hướng dẫn sử dụng token và quota](rules/usage.md). Giữ mã công việc khi thử lại, dùng mã lượt mới và để `null` cho số đo chưa có.
 
 ## Phân vai mặc định
 

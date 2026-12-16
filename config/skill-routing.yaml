@@ -1,0 +1,113 @@
+schema_version: 1
+inventory: config/models.yaml
+rules: rules/model-routing.md
+# Khóa agent trùng với agents trong inventory. Các cấp là mục tiêu chờ benchmark 6.10.
+policy:
+  mode: recommend_only
+  model_id: null
+  handoff: work/<TICKET>/HANDOFF.md
+  environments: [testing, staging]
+  missing_business_decision: Need Confirm
+  missing_required_access_or_build: BLOCKED
+  uncertain_previous_write: verify_read_only_before_retry
+  external_write: preview_and_wait_for_confirmation
+  # Áp dụng điều kiện cho từng thao tác, kể cả khi chuyển sang dự phòng.
+  eligibility:
+    - Kiểm tra đúng bước, phiên bản nguồn, công cụ, quyền và môi trường trong phiên thực tế.
+    - Dùng MCP đã cấu hình khi cần truy cập Jira, Confluence, Sheets hoặc DB.
+    - Nếu bị chặn, chỉ tiếp tục phần độc lập. Không đổi agent để vượt quyền.
+  fallback:
+    when: [primary_unavailable, insufficient_tools, independent_review, quota_constraint]
+    require_same_checks: true
+    preserve_required_tier: true
+    if_no_eligible_agent: BLOCKED
+  # Tách phép kiểm xác định trước. Với phần suy luận, rủi ro L3 ưu tiên hơn cấp mặc định.
+  deterministic: {tier: L0, agent: null, model_id: null, requires: standalone_script}
+  escalation:
+    tier: L3
+    any_global: [critical_flow_misclassification, bulk_record_impact, release_decision_risk]
+    scope: affected_items_only
+    stop_without_new_evidence: true
+
+# stages ghi cấp theo công đoạn. default_tier dùng cho phần suy luận thông thường.
+# escalate_if_any bổ sung điều kiện riêng của skill vào any_global.
+skills:
+  review-requirements:
+    primary_agent: antigravity
+    fallback_agent: claude_code
+    default_tier: L2
+    stages: {extract_sources: L1, compare_requirements: L2}
+    checks:
+      - Đọc được nguồn yêu cầu và chỉ rõ phiên bản BA, Dev dùng để đối chiếu.
+      - Nếu thiếu quyết định, ghi câu hỏi và AC bị ảnh hưởng, không tự chốt expected.
+    escalate_if_any: [ba_dev_conflict]
+
+  write-test-plan:
+    primary_agent: claude_code
+    fallback_agent: antigravity
+    default_tier: L2
+    stages: {design_plan: L2}
+    checks:
+      - Xác định phạm vi, AC và phụ thuộc. Đánh dấu giả định và phần chờ xác nhận trong bản nháp.
+    escalate_if_any: [multiple_services, unclear_release_scope]
+
+  write-test-cases:
+    primary_agent: claude_code
+    fallback_agent: codex
+    default_tier: L2
+    stages: {design_cases: L2}
+    checks:
+      - Đối chiếu AC, vai trò và test plan hiện hành nếu có. Chỉ chốt expected có căn cứ.
+      - Kiểm tra đúng file, tab và quyền nếu đồng bộ Sheets.
+    escalate_if_any: [ws_ms_pricing, complex_state_transition]
+
+  review-test-artifacts:
+    primary_agent: antigravity
+    fallback_agent: codex
+    default_tier: L2
+    stages: {check_structure: L0, review_coverage: L2}
+    checks:
+      - Có bản TP hoặc TC cần review. Đối chiếu coverage với AC đúng phiên bản khi có nguồn.
+      - Ưu tiên phiên độc lập với người viết. Ghi giới hạn nếu thiếu nguồn đối chiếu.
+    escalate_if_any: [incorrect_expected, missing_critical_ac]
+
+  test-data-generator:
+    primary_agent: codex
+    fallback_agent: antigravity
+    default_tier: L2
+    stages: {generate_fixture: L2, validate_fixture: L0}
+    checks:
+      - Dùng TC và schema đúng đích. Nếu cần tra schema, kiểm tra MCP đọc của dịch vụ được chỉ định.
+      - Chỉ sinh file dữ liệu tổng hợp riêng từng TC. Không tự seed hoặc chạy test.
+    escalate_if_any: [effective_date_history, multi_db_mapping]
+
+  execute-testcases:
+    primary_agent: codex
+    fallback_agent: antigravity
+    default_tier: L2
+    stages: {reconcile_outputs: L0, analyze_discrepancy: L2}
+    checks:
+      - Skill hiện hỗ trợ YNMPECA-9432 trên testing. Không suy rộng hợp đồng chạy sang ticket khác.
+      - Khi chạy thật, xác minh MCP, flow Mobile Job hoặc Airflow, dữ liệu, expected và cleanup.
+      - Nếu tác động ghi chưa rõ, chỉ phân tích bằng chứng đọc. Không chạy lại hoặc tự ghi Jira, Sheets.
+    escalate_if_any: [price_mismatch, version_mismatch, uncertain_write_impact]
+
+  test-ui:
+    primary_agent: antigravity
+    fallback_agent: codex
+    default_tier: L2
+    stages: {execute_ui: L2, compare_evidence: L2}
+    checks:
+      - Cần URL, build, browser hoạt động, phiên đúng vai trò, TC và expected khi chạy UI.
+      - Thiếu điều kiện thì không ghi PASS hoặc FAIL. Xét quyền cập nhật Sheet riêng.
+    escalate_if_any: [ui_business_evidence_conflict]
+
+  generate-jira-bugs:
+    primary_agent: codex
+    fallback_agent: claude_code
+    default_tier: L1
+    stages: {validate_fields: L0, draft_bug: L1}
+    checks:
+      - Kiểm tra actual, expected, bằng chứng và task liên kết cùng project.
+      - Trước khi tạo, xác minh Jira MCP và quyền tạo, liên kết. Nếu timeout, tra issue trước khi thử lại.
+    escalate_if_any: [unclear_impact, complex_root_cause]
