@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-15",
+  "servers": {
+    "airflow_testing": {
+      "antigravity_plugin": {
+        "enabled": true,
+        "name": "airflow_testing"
+      },
+      "codex": {
+        "enabled": true,
+        "name": "airflow_testing"
+      }
+    },
+    "clickhouse": {
+      "antigravity_global": {
+        "enabled": true,
+        "name": "clickhouse"
+      }
+    },
+    "clickhouse_staging": {
+      "antigravity_plugin": {
+        "enabled": true,
+        "name": "clickhouse_staging"
+      },
+      "codex": {
+        "enabled": true,
+        "name": "clickhouse_staging"
+      }
+    },
+    "clickhouse_testing": {
+      "antigravity_plugin": {
+        "enabled": true,
+        "name": "clickhouse_testing"
+      },
+      "codex": {
+        "enabled": true,
+        "name": "clickhouse_testing"
+      }
+    },
+    "computer_use": {
+      "codex": {
+        "enabled": false,
+        "name": "computer-use"
+      }
+    },
+    "confluence": {
+      "antigravity_global": {
+        "enabled": true,
+        "name": "confluence"
+      },
+      "claude_code_user": {
+        "enabled": true,
+        "name": "confluence"
+      },
+      "codex": {
+        "enabled": true,
+        "name": "confluence"
+      }
+    },
+    "google_sheets": {
+      "antigravity_global": {
+        "enabled": true,
+        "name": "google-sheets"
+      },
+      "claude_code_user": {
+        "enabled": true,
+        "name": "google-sheets"
+      },
+      "codex": {
+        "enabled": true,
+        "name": "google_sheets"
+      }
+    },
+    "jira": {
+      "antigravity_global": {
+        "enabled": true,
+        "name": "jira"
+      },
+      "claude_code_user": {
+        "enabled": true,
+        "name": "jira"
+      },
+      "codex": {
+        "enabled": true,
+        "name": "jira"
+      }
+    },
+    "mongodb_testing": {
+      "antigravity_plugin": {
+        "enabled": true,
+        "name": "mongodb_testing"
+      },
+      "codex": {
+        "enabled": true,
+        "name": "mongodb_testing"
+      }
+    },
+    "mysql_testing": {
+      "antigravity_plugin": {
+        "enabled": true,
+        "name": "mysql_testing"
+      },
+      "codex": {
+        "enabled": true,
+        "name": "mysql_testing"
+      }
+    },
+    "node_repl": {
+      "codex": {
+        "enabled": true,
+        "name": "node_repl"
+      }
+    },
+    "redis_ecishops_staging": {
+      "antigravity_plugin": {
+        "enabled": true,
+        "name": "redis_ecishops_staging"
+      },
+      "codex": {
+        "enabled": true,
+        "name": "redis_ecishops_staging"
+      }
+    },
+    "redis_identity_staging": {
+      "antigravity_plugin": {
+        "enabled": true,
+        "name": "redis_identity_staging"
+      },
+      "codex": {
+        "enabled": true,
+        "name": "redis_identity_staging"
+      }
+    },
+    "redis_topicpost_staging": {
+      "antigravity_plugin": {
+        "enabled": true,
+        "name": "redis_topicpost_staging"
+      },
+      "codex": {
+        "enabled": true,
+        "name": "redis_topicpost_staging"
+      }
+    },
+    "solr_eci_staging": {
+      "antigravity_plugin": {
+        "enabled": true,
+        "name": "solr_eci_staging"
+      },
+      "codex": {
+        "enabled": true,
+        "name": "solr_eci_staging"
+      }
+    },
+    "solr_master_staging": {
+      "antigravity_plugin": {
+        "enabled": true,
+        "name": "solr_master_staging"
+      },
+      "codex": {
+        "enabled": true,
+        "name": "solr_master_staging"
+      }
+    },
+    "solr_topic_staging": {
+      "antigravity_plugin": {
+        "enabled": true,
+        "name": "solr_topic_staging"
+      },
+      "codex": {
+        "enabled": true,
+        "name": "solr_topic_staging"
+      }
+    }
+  }
+}

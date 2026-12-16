@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "metric": "used_percent",
+  "combine_windows": "most_restrictive",
+  "unknown": "unknown",
+  "thresholds": [
+    {"min": 0, "action": "normal", "guidance": "Ưu tiên chuyên môn, công cụ và context."},
+    {"min": 50, "action": "economize", "guidance": "Tách phần có thể kiểm chứng sang L0 hoặc L1."},
+    {"min": 75, "action": "consider_fallback", "guidance": "So chi phí bàn giao với dự phòng đủ điều kiện."},
+    {"min": 90, "action": "reserve", "guidance": "Giữ quota cho phần quan trọng cần đúng công cụ hoặc model."},
+    {"min": 100, "action": "exhausted", "guidance": "Ghi HANDOFF, chuyển nếu đủ điều kiện hoặc chờ reset."}
+  ],
+  "unknown_guidance": "Chọn theo năng lực và công cụ, không đoán quota.",
+  "shared_quota": "verify_before_switch",
+  "downgrade_high_risk": false
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Execute Testcases"
+  short_description: "Seed, dry run và verify testcase trên testing"
+  default_prompt: "Dùng $execute-testcases chạy testcase của YNMPECA-9432 với bộ seed đã có và lưu bằng chứng."

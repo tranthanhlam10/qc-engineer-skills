@@ -1,0 +1,59 @@
+{
+  "ticket": "DEMO-01 · Dữ liệu mô phỏng",
+  "scope": "Cập nhật nhãn theo lô, phiên bản thử nghiệm.",
+  "limits": "Chỉ đánh giá thiết kế. Chưa chạy chức năng.",
+  "partial": false,
+  "sources": {
+    "BA": "FRD mô phỏng v2 §1 · Quyền",
+    "BR": "FRD mô phỏng v2 §2 · Khi lỗi",
+    "DEV": "Thiết kế mẫu v2 §3 · Ghi theo lô"
+  },
+  "items": [
+    {
+      "id": "R01",
+      "key": "label.edit.viewer",
+      "ac": "AC-01",
+      "state": "CONFIRMED",
+      "refs": [
+        "BA"
+      ],
+      "fact": "Người chỉ có quyền xem không được sửa nhãn.",
+      "test": "Kiểm tra thao tác bị từ chối và dữ liệu giữ nguyên."
+    },
+    {
+      "id": "Q01",
+      "key": "label.edit.partial",
+      "ac": "AC-02",
+      "state": "GAP",
+      "refs": [
+        "BR",
+        "DEV"
+      ],
+      "fact": "BA yêu cầu hoàn tác toàn bộ. Dev mô tả giữ phần đã lưu.",
+      "test": "Vẫn thiết kế được luồng ghi thành công.",
+      "risk": "HIGH",
+      "block": "PART",
+      "question": "Nếu bản ghi thứ hai lỗi, bản ghi đầu giữ giá trị cũ hay giá trị mới?",
+      "owner": "BA và Dev",
+      "impact": "Có thể chấm sai dữ liệu sau lỗi.",
+      "blocked": "Expected khi cập nhật một phần."
+    },
+    {
+      "id": "Q02",
+      "key": "label.edit.retry",
+      "ac": "Thiết kế §3",
+      "state": "MISSING",
+      "refs": [
+        "DEV"
+      ],
+      "fact": "Chưa nêu cách nhận biết lần gửi lại.",
+      "test": "Chuẩn bị dữ liệu cho một lần gửi.",
+      "risk": "MEDIUM",
+      "block": "PART",
+      "question": "Dùng khóa nào để nhận biết yêu cầu gửi lại sau timeout?",
+      "owner": "Dev",
+      "impact": "Khó phát hiện ghi lặp.",
+      "blocked": "Đối chiếu thao tác lặp."
+    }
+  ]
+}

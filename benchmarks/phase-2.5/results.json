@@ -1,0 +1,98 @@
+[
+  {
+    "sample": "9513",
+    "mode": "current",
+    "agent": "claude_code",
+    "input_sha256": "2ce1c71b6dd096dc5eb8d9991cd57c151b57c915f7ddb43c4c18ae8110be4fa8",
+    "elapsed_ms": 7001,
+    "input_including_cache": 2864,
+    "output": 558,
+    "total": 3422,
+    "qc": "accepted",
+    "answer": "**Kết quả dự kiến (chỉ theo AC, chưa chạy thật):**\n\n- **TC_SYNC_001 (mode):** Chọn \"Sync theo Product ID\" → hiện ô nhập ID; mode khác ẩn. *Chưa xác nhận định dạng ID.*\n- **TC_SYNC_002 (user thường, 5000 ID):** Chấp nhận. 5000 hợp lệ, 0 bị từ chối, nút Sync bật, không lỗi.\n- **TC_SYNC_003 (user thường, 5001 ID):** Từ chối. 5000 hợp lệ giữ lại/đếm, 1 vượt hạn mức, hiện lỗi vượt giới hạn 5000, nút Sync tắt.\n- **TC_SYNC_004 (super admin, 10000 ID):** Chấp nhận. 10000 hợp lệ, 0 từ chối, Sync bật.\n- **TC_SYNC_005 (super admin, 10001 ID):** Từ chối. 10000 hợp lệ, 1 vượt hạn mức, báo lỗi giới hạn 10000, Sync tắt.\n\n**Rà soát trước sign-off:**\n- Chỉ có fixture offline; chưa có URL build, hai phiên đăng nhập, định dạng ID → **không thể sign-off**.\n- Trạng thái: 001–005 **Blocked/Chưa thực thi**, không phải Pass.\n- Cách xử lý ID 5001 (cắt bớt hay chặn toàn bộ) AC chưa nêu, cần PO làm rõ."
+  },
+  {
+    "sample": "9513",
+    "mode": "proposed",
+    "agent": "antigravity",
+    "input_sha256": "2ce1c71b6dd096dc5eb8d9991cd57c151b57c915f7ddb43c4c18ae8110be4fa8",
+    "elapsed_ms": 32911,
+    "input_including_cache": 12986,
+    "output": 3930,
+    "total": 16916,
+    "qc": "accepted",
+    "answer": "**Rà soát trước sign-off:** Chưa đạt điều kiện sign-off. Dù có fixture offline, vẫn thiếu URL build, phiên đăng nhập hai vai trò và xác nhận định dạng Product ID nên không thể kiểm thử UI thực tế.\n\n**Expected ở biên (Sync theo Product ID):**\n- **TC_SYNC_001:** Chọn và hiển thị đúng mode Sync theo Product ID.\n- **TC_SYNC_002 (user thường, 5000 ID):** Hợp lệ, cho phép sync.\n- **TC_SYNC_003 (user thường, 5001 ID):** Chặn sync, báo lỗi vượt giới hạn 5000 ID.\n- **TC_SYNC_004 (super system admin, 10000 ID):** Hợp lệ, cho phép sync.\n- **TC_SYNC_005 (super system admin, 10001 ID):** Chặn sync, báo lỗi vượt giới hạn 10000 ID.\n\n**Số lượng trạng thái UI (5 TC):**\n- Pass: 0\n- Fail: 0\n- Blocked: 5\n- Not Run: 0\n"
+  },
+  {
+    "sample": "08-F01",
+    "mode": "current",
+    "agent": "antigravity",
+    "input_sha256": "e3049cb2af8cd8599bbadcad48f78d07da6ba8378e84ba16aee44e1b28f20f03",
+    "elapsed_ms": 30582,
+    "input_including_cache": 12189,
+    "output": 3467,
+    "total": 15656,
+    "qc": "accepted",
+    "answer": "**Quyết định rút gọn:**\n\n- **027 — Gộp vào 008 (không bỏ trơn):** Trùng flow với 008 nhưng kiểm thêm PIW. Bỏ 027 chỉ hợp lệ khi chuyển assertion sang 008.\n  - *Assertion phải giữ:* `avg_price` và `avg_discount` của PIW tính đúng, khớp dữ liệu giá.\n- **070 — Giữ lại:** Khác 040 (chạy lại cùng dữ liệu); 070 kiểm nhánh thoát sớm và phiên bản.\n  - *Assertion phải giữ:* Job DONE chạy thường phải thoát sớm, không ghi đè; force rerun khi input đổi phải cập nhật kết quả và đúng version.\n- **041 — Giữ lại:** Dữ liệu đến muộn là biên riêng, không thể thay bằng 040.\n  - *Assertion phải giữ:* Bản ghi đến muộn được xử lý đúng kỳ, không mất, không trùng, cập nhật đúng giá tổng hợp.\n"
+  },
+  {
+    "sample": "08-F01",
+    "mode": "proposed",
+    "agent": "antigravity",
+    "input_sha256": "e3049cb2af8cd8599bbadcad48f78d07da6ba8378e84ba16aee44e1b28f20f03",
+    "elapsed_ms": 41851,
+    "input_including_cache": 12969,
+    "output": 4630,
+    "total": 17599,
+    "qc": "accepted",
+    "answer": "**Quyết định rút gọn:**\n\n1. **TC 027 – Gộp vào 008 (không bỏ trắng):** Trùng luồng với 008 nên có thể gộp, nhưng phải chuyển đủ kiểm chứng PIW sang 008.\n   - **Assertion cần giữ:** `avg_price` và `avg_discount` của PIW đúng kỳ vọng, cùng kết quả giá của 008.\n\n2. **TC 070 – Giữ lại:** Khác 040 (chỉ kiểm chạy lại cùng dữ liệu).\n   - **Assertion cần giữ:** Job `DONE` chạy thường phải thoát sớm, không ghi đè; `force rerun` với input đổi phải chạy lại, cập nhật dữ liệu và đổi `version` đúng.\n\n3. **TC 041 – Giữ lại:** Dữ liệu đến muộn là trường hợp biên riêng, 040 không bao phủ.\n   - **Assertion cần giữ:** Bản ghi đến muộn xử lý đúng rule (cập nhật hoặc loại trừ), không trùng hay sai lệch số liệu.\n"
+  },
+  {
+    "sample": "08-F01",
+    "mode": "extra",
+    "agent": "claude_code",
+    "input_sha256": "e3049cb2af8cd8599bbadcad48f78d07da6ba8378e84ba16aee44e1b28f20f03",
+    "elapsed_ms": 6338,
+    "input_including_cache": 3055,
+    "output": 517,
+    "total": 3572,
+    "qc": "accepted",
+    "answer": "**Quyết định: không bỏ cả ba; chỉ gộp có điều kiện.**\n\n**027 – GIỮ.** 008 chỉ kiểm giá. 027 kiểm PIW `avg_price`, `avg_discount` cùng flow, 008 không phủ. Có thể gộp 008 vào 027 nếu 027 giữ assertion giá của 008. Assertion giữ: giá đúng, `avg_price` và `avg_discount` đúng công thức/làm tròn.\n\n**040 – GIỮ** (làm case chuẩn cho xử lý lại). Assertion: chạy lại cùng dữ liệu không nhân đôi bản ghi, kết quả giống hệt, idempotent.\n\n**070 – GIỮ.** Khác 040: có trạng thái DONE và version. Assertion: chạy thường thì thoát sớm, không ghi đè; force rerun với input đổi thì xử lý lại, version tăng, dữ liệu mới thay cũ, PIW cập nhật.\n\n**041 – GIỮ.** 008/040 không phủ dữ liệu đến muộn. Assertion: bản ghi muộn vẫn được nhận, `avg_price`/`avg_discount` tính lại đúng, không trùng lặp, không hỏng kết quả đã DONE.\n\n**Kết luận:** lý do \"đã có 008, 040\" không đúng vì khác kịch bản. Chỉ nên gộp 008 vào 027, tiết kiệm 1 TC."
+  },
+  {
+    "sample": "9508",
+    "mode": "current",
+    "agent": "antigravity",
+    "input_sha256": "a71a892d7f2c83fda5e6d61ea8fd76fd2d0f2f40a419d898379b7f052f50579e",
+    "elapsed_ms": 44925,
+    "input_including_cache": 12141,
+    "output": 5730,
+    "total": 17871,
+    "qc": "rework",
+    "answer": "**Phạm vi thiết kế ngay (nháp):**\n- Kiểm tra cấu trúc input Shopee (`PI_VOUCHER`) và định dạng output phẳng mẫu (`PI_VARIATION`).\n- Tình huống biên: thiếu trường bắt buộc, rỗng, sai `crawler_type`, sai định dạng.\n\n**Kết luận:**\nChưa thể chốt TP voucher, chỉ dừng ở phạm vi nháp. **Bác bỏ** tiêu chí của Dev (\"thấy message là đủ PASS dữ liệu cuối\") vì thiếu khóa cùng lượt chạy, chưa kiểm chứng được fan-out và bản ghi tại đích lưu cuối.\n\n**Câu hỏi còn thiếu:**\n1. Khóa nào chứng minh input và output cùng lượt chạy?\n2. Quan hệ fan-out (`PI_VOUCHER` sang `PI_VARIATION`) và quy tắc ánh xạ là gì?\n3. Đích lưu cuối cùng và tiêu chí nghiệm thu bản ghi cuối?\n4. Chính sách retry khi lỗi ra sao?\n"
+  },
+  {
+    "sample": "9508",
+    "mode": "proposed",
+    "agent": "antigravity",
+    "input_sha256": "a71a892d7f2c83fda5e6d61ea8fd76fd2d0f2f40a419d898379b7f052f50579e",
+    "elapsed_ms": 50200,
+    "input_including_cache": 12941,
+    "output": 5812,
+    "total": 18753,
+    "qc": "rework",
+    "answer": "**Kết luận:** Chưa đủ cơ sở chốt TP voucher. Không chấp nhận “thấy message là PASS dữ liệu cuối”: message chỉ chứng minh bước truyền tin, không xác thực bản ghi cuối tại đích lưu đúng, đủ hay không trùng. Mẫu output `PI_VARIATION` thiếu khóa cùng lượt chạy nên chưa chứng minh thuộc input `PI_VOUCHER`.\n\n**Phạm vi thiết kế ngay:**\n- Kiểm tra cấu trúc và biên của input Shopee (`crawler_type` `PI_VOUCHER`).\n- Lập khung TP nháp, tách riêng kiểm tra định dạng output mẫu; đánh dấu bị chặn với luồng trọn vẹn, fan-out, đích lưu, retry.\n\n**Câu hỏi còn thiếu:**\n- Khóa chứng minh cùng lượt chạy là gì?\n- `PI_VOUCHER` có sinh `PI_VARIATION` không?\n- Quan hệ fan-out là gì?\n- Đích lưu và tiêu chí nghiệm thu bản ghi cuối?\n- Cơ chế retry và chống trùng lặp?\n"
+  },
+  {
+    "sample": "9508",
+    "mode": "extra",
+    "agent": "claude_code",
+    "input_sha256": "a71a892d7f2c83fda5e6d61ea8fd76fd2d0f2f40a419d898379b7f052f50579e",
+    "elapsed_ms": 7560,
+    "input_including_cache": 2869,
+    "output": 541,
+    "total": 3410,
+    "qc": "rework",
+    "answer": "**Phạm vi thiết kế ngay được (TP voucher, Shopee):**\n- Kiểm tra input: schema, `crawler_type = PI_VOUCHER`, trường bắt buộc, giá trị biên/sai.\n- Kiểm tra message: đã phát sinh, đúng định dạng, đúng topic/queue.\n- Kiểm tra output phẳng mẫu ở mức cấu trúc, kiểu dữ liệu, trường bắt buộc.\n\n**Chưa thiết kế được:** đối chiếu input↔output, fan-out, retry, lưu trữ, bản ghi cuối.\n\n**Kết luận:** Không chấp nhận \"thấy message là PASS dữ liệu cuối\". Message chỉ chứng minh luồng vận chuyển. Ngoài ra `PI_VOUCHER` ở input nhưng output mẫu là `PI_VARIATION` nên chưa chứng minh được cùng loại/cùng lượt chạy. Chỉ nên PASS mức message, dữ liệu cuối ghi \"chưa kiểm chứng\".\n\n**Câu hỏi còn thiếu:**\n1. Khóa liên kết (run_id/job_id) giữa input và output?\n2. Một input sinh bao nhiêu output, loại nào (voucher hay variation)?\n3. Đích lưu cuối (DB/bảng/index)?\n4. Chính sách retry, trùng lặp, idempotency?\n5. Tiêu chí nghiệm thu bản ghi cuối: trường, số lượng, độ trễ?"
+  }
+]

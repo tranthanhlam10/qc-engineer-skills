@@ -158,7 +158,7 @@ Các tên file dưới đây là đề xuất cho thư mục làm việc của t
 
 - `~/YNM-testing/Ai_Agents/test_cases/` có `Review_HuongDanTest_YNMPECA-9513_Dynamic_Field.md` và `Review_78_Cases_Trung_Lap_Logic_2026-11-09.md`. Nếu thiếu bản TC gốc trước chỉnh sửa, dựng mẫu nhỏ có đáp án rõ và ghi là dữ liệu mô phỏng.
 - `~/YNM-testing/Ai_Agents/test_plans/TestPlan_YNMPECA-9508_Shopee_PI_Voucher_Seller_API.md`, mục 3.5 và 5. `~/product-ai-docs/EcomHeat/specs/07-dynamic-field/technical-specs/_code-vs-business-gaps.md`, phần hành vi đã chốt.
-- `qc-engineer-skills/codex/skills/` có chuẩn trong `write-test-plan/references/`, `write-test-cases/references/` và tài liệu `execute-testcases/references/9432.md`. Tham khảo `QC-AGENT-SETUP-PLAN.md` cho quy ước bàn giao.
+- `qc-engineer-skills/skills/` có chuẩn trong `write-test-plan/references/`, `write-test-cases/references/` và tài liệu `execute-testcases/references/9432.md`. Tham khảo `QC-AGENT-SETUP-PLAN.md` cho quy ước bàn giao.
 - `~/Auto-project/ynmqc-automation-v2-test/README.md`, `~/qc-ui-automation/AGENTS.md`, `~/Ai_studio_automation/pages/` và `~/Auto-project/automation-crawler-pipeline/skills/` mô tả các cách triển khai khác nhau.
 
 Đây là kế hoạch phát triển. Các tên file đầu ra và thời lượng là đề xuất. Phạm vi kiểm chứng hiện tại gồm đọc nguồn, kiểm tra kết nối nêu trên, validate và dry-run offline. Chưa thực thi test nghiệp vụ, tải hoặc phát hành báo cáo.

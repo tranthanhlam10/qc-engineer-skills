@@ -1,0 +1,4 @@
+interface:
+  display_name: "Test Data Generator"
+  short_description: "Sinh test data tối thiểu, riêng từng case, có truy vết"
+  default_prompt: "Dùng $test-data-generator để chuẩn bị test data riêng cho từng test case, đối chiếu BA/Dev/schema, tạo message đầy đủ và chỉ sinh file."
