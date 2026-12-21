@@ -25,8 +25,15 @@ Trả lời và viết tài liệu bằng tiếng Việt, ngắn gọn, dễ hi�
 
 ## Phân vai mặc định
 
-- **Claude Code** soạn test plan, test case và review cuối.
+- **Claude Code** chỉ lập test plan và chiến lược kiểm thử ở bước 2. Antigravity có thể dùng model Claude ở mọi bước được giao.
 - **Codex** tạo test data, chạy testcase backend và lập bug Jira.
-- **Antigravity** đọc tài liệu dài, kiểm thử UI, review chéo và hỗ trợ khi agent khác hết quota.
+- **Antigravity** ưu tiên Gemini để rà yêu cầu, viết TC, review ở phiên độc lập, kiểm thử UI và tổng hợp báo cáo.
 
 Dùng các skill trong `skills/`. Thực hiện theo phân công cụ thể của người dùng nếu có.
+
+
+## Kiểm tra trước khi bàn giao
+
+- Cập nhật hàng tiến độ và agent thực tế sau mỗi lượt. Ghi phiên bản, đường dẫn đầu ra, người xử lý và điều kiện tiếp tục. Ưu tiên workspace ticket. Với artefact ngoài repo, ghi đường dẫn tuyệt đối và kiểm tra phiên nhận đọc được.
+- Ưu tiên phiên đang có context đúng phiên bản và đủ quyền. Review chéo dùng phiên độc lập, lưu người viết và người review. Đọc AC và bản cần review trước nhận xét cũ.
+- Ghi tham chiếu preview, thời điểm và phạm vi người dùng xác nhận trước mỗi lần ghi ngoài. Sau ghi, lưu kết quả đọc lại. Khi bằng chứng cũ thiếu, ghi chưa xác minh.

@@ -30,7 +30,7 @@ L0 chỉ bao gồm phần script độc lập. Ghi token riêng nếu LLM đọc
 
 ## 3. Chọn trong số ứng viên đủ điều kiện
 
-1. Áp dụng phân công của người dùng và yêu cầu review độc lập. Mặc định Claude Code viết TP/TC và review cuối, Codex xử lý dữ liệu, backend và bug, Antigravity đọc tài liệu dài, kiểm UI và review chéo. Với review chéo, ưu tiên phiên độc lập với người viết.
+1. Áp dụng phân công của người dùng và yêu cầu review độc lập. Chỉ dùng Claude Code cho test plan và chiến lược ở bước 2. Antigravity có thể dùng model Claude ở mọi bước được giao. Ưu tiên Gemini trên Antigravity cho yêu cầu, TC, review độc lập, UI và báo cáo. Codex phụ trách dữ liệu, backend và bug. Với review chéo, ưu tiên phiên độc lập với người viết.
 2. Dùng cấp thấp nhất đạt tiêu chí cho loại việc đó theo benchmark 6.10. Đối chiếu ID, mức suy luận hỗ trợ và quyền chạy thực tế. Khi chưa có bằng chứng, đề xuất cấp mục tiêu, giữ `model_id: null` và ghi điều cần xác minh trong `missing`. Không gán cấp theo tên model. Chỉ chọn dự phòng đã qua cùng điều kiện.
 3. Ưu tiên phiên có đúng phiên bản nguồn. Xét quota **đã dùng** theo cửa sổ hạn chế nhất, rồi so chi phí đọc lại và bàn giao. Nếu ngang nhau, dùng phân vai mặc định. Kiểm tra quota dùng chung trước khi đổi. Không giảm cấp công việc rủi ro cao.
 

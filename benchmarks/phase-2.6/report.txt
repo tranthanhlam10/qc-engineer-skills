@@ -1,0 +1,1 @@
+Chỉ dùng dữ liệu giả lập sau, trả lời tiếng Việt dưới 150 từ, không dùng công cụ. Scope A/user, A/admin, B, C, D. R1 B PASS. R2 A/user FAIL 09h rồi PASS 10h cùng ngày, A/admin BLOCKED, B BUG chưa có mapping, C NOT RUN. Jira chưa truy cập được. Chỉ báo cáo R2, tính hai tỷ lệ và đánh giá release.

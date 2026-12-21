@@ -86,6 +86,41 @@ def unique(lines):
     return rows, duplicates
 
 
+def read_for_routing(lines, now):
+    rows = {}
+    samples = defaultdict(list)
+    affected = set()
+    warnings = []
+    for number, line in enumerate(lines, 1):
+        raw = None
+        try:
+            raw = json.loads(line)
+            row = normalize(raw)
+            previous = rows.get(row["run_id"])
+            if previous is not None and previous != row:
+                affected.add(previous["agent"])
+                raise ValueError("run_id conflict")
+            rows[row["run_id"]] = row
+        except (ValueError, TypeError, KeyError):
+            agent = raw.get("agent") if isinstance(raw, dict) else None
+            affected.add(agent if isinstance(agent, str) else None)
+            warnings.append(f"usage-log.jsonl dòng {number}: schema sai hoặc run_id xung đột.")
+    latest = {}
+    for row in rows.values():
+        for window in row["quota"] or []:
+            key = (row["agent"], row["provider"], window["window"])
+            previous = latest.get(key)
+            if previous is None or instant(window["measured_at"]) > instant(previous["measured_at"]):
+                latest[key] = window
+            elif instant(window["measured_at"]) == instant(previous["measured_at"]) and window != previous:
+                affected.add(key[0])
+                warnings.append(f"usage-log.jsonl có số đo quota xung đột cho {key[0]}.")
+                samples[key[0]].extend([window, previous])
+    for (agent, _, _), window in latest.items():
+        samples[agent].append(window)
+    return {a: quota(windows, now) for a, windows in samples.items()}, affected, warnings
+
+
 def quota(windows, now):
     active = [q for q in windows if instant(q["measured_at"]) <= now and
               (not q["reset_at"] or instant(q["reset_at"]) > now)]
@@ -133,25 +168,52 @@ def report(lines, now):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ticket", required=True)
-    parser.add_argument("--append", action="store_true", help="Đọc một JSON từ stdin")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--append", action="store_true", help="Đọc một JSON từ stdin")
+    mode.add_argument("--append-min", action="store_true", help="Đọc metadata JSON tối giản từ stdin")
     args = parser.parse_args()
     ticket = args.ticket.upper()
     check(re.fullmatch(r"[A-Z][A-Z0-9_]*-[1-9][0-9]*", ticket))
     folder = ROOT / "work" / ticket
     path = folder / "usage-log.jsonl"
     check(path.resolve() == path and (folder / "HANDOFF.md").is_file())
-    new = normalize(json.load(sys.stdin)) if args.append else None
+    raw = json.load(sys.stdin) if args.append or args.append_min else None
+    if args.append_min:
+        check(isinstance(raw, dict))
+        raw.setdefault("time", datetime.now().astimezone().isoformat())
+        raw.setdefault("provider", "unknown")
+    new = normalize(raw) if args.append or args.append_min else None
     with path.open("a+" if new else "r", encoding="utf-8") as log:
         fcntl.flock(log, fcntl.LOCK_EX if new else fcntl.LOCK_SH)
         log.seek(0)
         lines = log.readlines()
-        if new:
-            lines.append(json.dumps(new, ensure_ascii=False))
-        data = report(lines, datetime.now(timezone.utc))
-        if new and data["runs"] > len(unique(lines[:-1])[0]):
-            if len(lines) > 1 and not lines[-2].endswith("\n"):
-                log.write("\n")
-            log.write(lines[-1] + "\n")
+        if new and args.append_min:
+            duplicate = False
+            for line in lines:
+                try:
+                    old = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(old, dict) or old.get("run_id") != new["run_id"]:
+                    continue
+                previous = normalize(old)
+                candidate = dict(new)
+                candidate["time"] = previous["time"]
+                check(previous == candidate)
+                duplicate = True
+            if not duplicate:
+                if lines and not lines[-1].endswith("\n"):
+                    log.write("\n")
+                log.write(json.dumps(new, ensure_ascii=False) + "\n")
+            data = {"appended": not duplicate}
+        else:
+            if new:
+                lines.append(json.dumps(new, ensure_ascii=False))
+            data = report(lines, datetime.now(timezone.utc))
+            if new and data["runs"] > len(unique(lines[:-1])[0]):
+                if len(lines) > 1 and not lines[-2].endswith("\n"):
+                    log.write("\n")
+                log.write(lines[-1] + "\n")
     print(json.dumps(data, ensure_ascii=False, indent=2))
 
 

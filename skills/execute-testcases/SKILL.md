@@ -1,6 +1,6 @@
 ---
 name: execute-testcases
-description: Thực thi testcase YNMPECA-9432 trên testing bằng Mobile Job hoặc full flow Airflow qua MCP; seed, xác minh, dry run, chạy thật, so expected và cleanup. Không tự cập nhật Jira/Sheet.
+description: Thực thi testcase backend theo runbook của ticket và quyền MCP; seed, xác minh, dry run, chạy thật, so expected và cleanup. Không tự cập nhật Jira/Sheet.
 ---
 
 # Execute Testcases
@@ -9,7 +9,7 @@ Viết tiếng Việt ngắn, rõ: case nào, input nào, chạy job nào, actua
 
 ## Phạm vi và nguồn
 
-Hỗ trợ YNMPECA-9432: Mobile Price Override riêng và full flow Airflow testing. Đọc [9432.md](references/9432.md) khi chạy task này. Task khác: lấy contract riêng, không áp cứng job 9432.
+Hỗ trợ YNMPECA-9432: Mobile Price Override riêng và full flow Airflow testing. Đọc [9432.md](references/9432.md) khi chạy task này. Ticket khác dùng backend-runbook.md riêng. Các lệnh, bảng, namespace và quy tắc job bên dưới thuộc 9432. Quy trình chung là đối chiếu expected, phạm vi dữ liệu, quyền, dry run, xác nhận ghi, verify và cleanup theo runbook của ticket.
 
 ## Chọn cách chạy
 

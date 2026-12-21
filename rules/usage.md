@@ -62,3 +62,13 @@ python3 scripts/usage-report.py --ticket YNMPECA-9513 --append < /duong/dan/luot
 | quota | null khi không đo. Mỗi cửa sổ cần window (5h, 7d, daily, weekly, monthly...), source và measured_at. Dùng tên nhất quán cho cùng cửa sổ. used_percent từ 0 tới 100 hoặc null, reset_at có múi giờ hoặc null. |
 
 Cấu hình quota dùng cú pháp JSON tương thích YAML 1.2 để đọc bằng thư viện chuẩn Python. Giữ các ngưỡng tăng dần. Kiểm tra bằng `python3 -m unittest discover -s tests`.
+
+## Ghi tối giản
+
+```bash
+python3 scripts/usage-report.py --ticket TEST-1 --append-min <<'JSON'
+{"task_id":"QC-01","run_id":"QC-01-r1","step":"3","skill":"write-test-cases","agent":"codex","result":"accepted"}
+JSON
+```
+
+Lệnh thêm thời điểm có múi giờ và provider unknown khi chưa có. Có thể gửi các trường số đo đúng schema. Gửi lại cùng run_id và nội dung bỏ qua lần ghi trùng. Router cảnh báo khi log lỗi, quota bị ảnh hưởng về unknown trừ khi có số đo hợp lệ cho thấy đã cạn. Báo cáo đầy đủ vẫn kiểm schema nghiêm ngặt.
