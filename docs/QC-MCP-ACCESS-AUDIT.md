@@ -30,7 +30,7 @@ Claude Code dùng 14 MCP local ở phạm vi user. Antigravity có thêm server 
 
 ## Giới hạn xác minh
 
-`claude mcp list` trả Connected cho 14 server local. `agy mcp list` hiển thị bốn server global, còn 11 server nằm trong plugin QC và đã được đối chiếu lệnh, tham số với Codex. Sau khi đổi wrapper, một lượt đọc Confluence trên Antigravity đã gọi `call_mcp_tool` và hoàn thành. Các kiểm tra này chưa xác nhận quyền trên mọi ticket, bảng hoặc môi trường. Codex có một số công cụ riêng như `node_repl`, browser và connector plugin. Skill đã mô tả cách dùng browser theo từng agent; các công cụ này không được sao chép như MCP stdio.
+`claude mcp list` trả Connected cho 14 server local. `agy mcp list` hiển thị bốn server global, còn 11 server nằm trong plugin QC và đã được đối chiếu lệnh, tham số với Codex. Sau khi đổi wrapper, Antigravity CLI đã đọc Jira `YNMPECA-9526` và trang Confluence `335446344` bằng MCP. Các kiểm tra này chưa xác nhận quyền trên mọi ticket, bảng hoặc môi trường. Codex có một số công cụ riêng như `node_repl`, browser và connector plugin. Skill đã mô tả cách dùng browser theo từng agent; các công cụ này không được sao chép như MCP stdio.
 
 Khi thử quyền, dùng thao tác đọc trên testing hoặc staging trước. Với Sheets cần kiểm tab, vùng dữ liệu và quyền cập nhật nếu cần viết TC hoặc execution. Với Jira cần phân biệt quyền đọc với quyền tạo/link bug. Với DB/Airflow cần xác minh đúng flow và runbook. Ghi kết quả trong HANDOFF của ticket. Nếu server Connected nhưng bị từ chối trên một đối tượng, ghi rõ đối tượng và quyền còn thiếu. Không dùng tài khoản production.
 

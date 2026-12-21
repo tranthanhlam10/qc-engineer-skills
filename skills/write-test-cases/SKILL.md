@@ -19,6 +19,12 @@ Mục tiêu: người chưa biết tính năng vẫn hiểu **test gì, làm th�
 
 Với Jira, Wiki và Google Drive, **chỉ dùng MCP/connector đã cấu hình**. Không dùng trình duyệt, công cụ điều khiển máy tính, WebMCP hay web search để đọc, ghi hoặc verify.
 
+### Kiểm tra nguồn trong Antigravity
+
+- Đọc Jira bằng MCP `jira` theo issue key. Đọc trang Wiki/Confluence bằng MCP `confluence` theo URL hoặc `pageId`; với URL `viewpage.action?pageId=...`, truyền đúng `pageId` vào công cụ đọc trang. Kiểm từng nguồn riêng trước khi kết luận thiếu quyền.
+- Nếu công cụ không xuất hiện trong phiên Antigravity, mở phiên mới trong repo và kiểm tra cấu hình MCP/plugin. Nếu công cụ trả 401/403 cho một trang, ghi URL/page ID và lỗi vào HANDOFF; quyền một trang không đại diện cho toàn bộ Wiki. Nếu Jira đọc được nhưng trang Wiki bị chặn, chỉ viết phần có expected đủ căn cứ, giữ phần còn lại trong Need Confirm.
+- Với ticket `YNMPECA-9526` và trang Wiki `335446344`, Antigravity CLI đã đọc được cả hai qua MCP ngày 21/12/2026. Khi ứng dụng Antigravity báo khác, kiểm tra phiên, workspace, công cụ thực sự được gọi và thông báo lỗi trước khi đổi nguồn hoặc tài khoản.
+
 Với Google Sheets, **chỉ dùng MCP Google Sheets đã cấu hình** (`google_sheets` hoặc `google-sheets` tùy agent) với link hoặc spreadsheet ID trực tiếp. Nếu thiếu link/ID, hỏi người dùng. Không dùng Google Drive connector hoặc trình duyệt để tìm, đọc, ghi hay xác minh Sheet. Khi thiếu thao tác bắt buộc, báo rõ phần bị chặn.
 
 ## Thiết kế

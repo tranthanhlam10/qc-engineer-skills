@@ -12,17 +12,9 @@ Cập nhật 21/12/2026 · Claude Code, Codex, Antigravity
 
 ## 1. Thứ tự triển khai
 
-Giữ mã phase cũ để tra cứu. Làm theo thứ tự trong bảng.
+Xem [tiến độ từng phase](STATUS.md#progress) và [thứ tự ưu tiên kèm tiêu chí nghiệm thu](STATUS.md#next). D3 kiểm soát ghi ngoài và D7 thu số đo có thể triển khai song song. Trong thời gian thu số đo, ưu tiên D4 nối kết quả, D5 chọn regression và D6 lưu kiến thức nghiệp vụ.
 
-| Ưu tiên | Công việc | Khi nào chuyển tiếp |
-|---|---|---|
-| 1 · 2.8a | Xử lý log hỏng, bổ sung lệnh ghi tối giản, kiểm thử dữ liệu thiếu | Router cảnh báo đúng, thông tin quota thiếu không làm dừng đề xuất |
-| 2 · 2.8b | Kiểm tra runbook backend theo flow, cập nhật skill và router | Có test cho 9432 và ticket khác, cả trường hợp đủ và thiếu điều kiện |
-| 3 · 2.8c | Cập nhật quy tắc bàn giao, review và xác nhận ghi | Phiên mới tìm được bản hiện hành và bằng chứng của từng thao tác |
-| 4 · 2.8d | Khôi phục hồ sơ CHSOLD-35, giao Claude Code tổng hợp bước 7 | Đối soát được báo cáo chỉ từ workspace và nguồn đã dẫn |
-| 5 · 2.7 đã làm | 6.11 đầu vào, 6.12 nhập ticket, 6.13 chạy riêng bước, 6.14 report-only | Dùng được 5a, 5b, 7 với nguồn có sẵn; report từ kết quả cũ |
-| 6 · 2.7 đã triển khai | 6.15 retest, 6.16 điều phối qua chat | Run cũ được giữ; bốn chế độ dừng đúng phạm vi |
-| 7 · 2.6 | 6.17 chốt bộ mẫu; 6.18–6.19 đo và hiệu chỉnh sau khi có số liệu thực | Có kết quả đo, chất lượng và chi phí đến khi đạt |
+[Điều kiện chuyển Phase 3](STATUS.md#decision) phụ thuộc kết quả đo và chất lượng bàn giao. Lịch sử 2.8a–d và 6.11–6.16 nằm trong [bằng chứng triển khai](STATUS.md#evidence).
 
 Dùng [qc-pipeline](skills/qc-pipeline/SKILL.md) để chọn chế độ qua chat và [retest-failed-cases](skills/retest-failed-cases/SKILL.md) để kiểm lại run cũ.
 

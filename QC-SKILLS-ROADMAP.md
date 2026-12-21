@@ -1,5 +1,7 @@
 # Kế hoạch mở rộng qc-engineer-skills
 
+> Đây là đề xuất ban đầu ngày 15/12. Xem [tình trạng các skill và hướng phát triển hiện tại](STATUS.md#skills) cùng [thứ tự ưu tiên của pipeline](STATUS.md#next) trước khi chọn việc mới.
+
 **15/12/2026 · Codex · 10 skill đề xuất · Phạm vi bản đầu**
 
 **Làm `review-test-artifacts` trước.** Đội QC đã có công cụ viết test plan, test case, tạo dữ liệu, thực thi và lập bug. Khoảng trống rõ nhất là phát hiện expected lỗi thời, case trùng và thiếu biến thể trước khi cả đội dùng chúng để seed dữ liệu, viết automation hoặc báo bug. Hai lần review trước đã có kết quả để đo chất lượng ngay.
