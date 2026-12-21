@@ -11,6 +11,13 @@
 
 Khi nhận việc, đọc bảng tiến độ và mục nhật ký gần nhất của bước liên quan. Mở đúng phiên bản đầu ra được dẫn bên dưới. Khi có hai luồng đang chạy, ghi cả hai việc tiếp theo và agent phụ trách.
 
+## Việc trong ngày
+
+| Bước | Trạng thái | Ưu tiên | Agent | Chờ ai | Hạn | Cập nhật | Việc tiếp theo |
+|---|---|---|---|---|---|---|---|
+
+Mỗi nhánh một dòng. Dùng READY, WAIT, RETEST, CHECK hoặc DONE. P0 cho blocker release. Ngày theo YYYY-MM-DD. Cập nhật cả dòng Việc tiếp theo phía trên để resume.
+
 ## Tiến độ
 
 ⬜ Chưa làm · 🟡 Đang làm · ✅ Hoàn tất · ⛔ Bị chặn · ➖ Không áp dụng

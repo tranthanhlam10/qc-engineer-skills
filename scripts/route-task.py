@@ -42,6 +42,7 @@ def yaml_file(name):
 def args_for(argv):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--ticket", required=True, type=str.upper)
+    p.add_argument("--profile", choices=["lite","standard","full"])
     p.add_argument("--skill", choices=STEPS)
     p.add_argument("--mode", choices=["standalone", "resume", "full", "retest"])
     p.add_argument("--step", "--start-step", dest="step")
@@ -70,6 +71,8 @@ def args_for(argv):
         p.error("Mã ticket không hợp lệ")
     if a.step and a.skill and STEPS[a.skill][0] != a.step:
         p.error("Bước và skill không khớp")
+    if a.profile and not a.mode:
+        a.mode = "standalone" if a.step or a.skill else "full"
     if not a.skill and not a.step and a.mode not in ("full", "resume"):
         p.error("Cần --step hoặc --skill")
     if a.skill == "generate-qa-signoff-report" and not a.mode:
@@ -204,24 +207,45 @@ def plan(a, folder, config, agents):
                 start = match[1].lower()
         if not start:
             return dict(status="BLOCKED", missing=["Cần xác định bước tiếp tục trong HANDOFF hoặc --step"])
+    text = (folder/"HANDOFF.md").read_text() if local(folder, "HANDOFF.md") else ""
+    marker = re.search(r"(?m)^Mức QC · (lite|standard|full)$", text)
+    profile = a.profile or (marker[1] if marker else "full")
+    if a.mode == "full" and profile == "lite" and not start:
+        branch = re.search(r"(?m)^\| (5[ab])\. Verify ", text)
+        if not branch:
+            raise ValueError("Lite cần bước 5a hoặc 5b")
+        start = branch[1]
     start = start or "1"
-    end = a.end_step or ("7" if a.mode == "full" else start)
+    end = a.end_step or ("7" if a.mode == "full" and profile != "lite" else start)
     if start not in steps or end not in steps or order.index(end) < order.index(start):
         raise ValueError("Khoảng bước không hợp lệ")
     if start != end and (a.stage or a.risk):
         raise ValueError("Chỉ chọn stage hoặc risk cho một bước")
     results = []
-    for code in order[order.index(start):order.index(end)+1]:
+    codes = order[order.index(start):order.index(end)+1]
+    omitted = []
+    if profile == "standard" and len(codes) > 1 and a.complexity != "high":
+        omitted = [c for c in ("2","3b") if c in codes and c not in (a.step, a.end_step)]
+    if profile == "lite" and len(codes) > 1:
+        raise ValueError("Lite chỉ chạy một bước")
+    for code in codes:
+        if code in omitted:
+            continue
         args = deepcopy(a)
         args.step = code
         args.contract = steps[code]
         args.skill = args.contract["skill"]
         if code == "7":
             args.require_mcp = []
-        results.append(route(args, folder, config, agents))
+        result = route(args, folder, config, agents)
+        result["profile"] = profile
+        if profile != "full" and (a.risk or a.complexity == "high") and code in ("5a","5b"):
+            result.update(status="NEED_CONFIRM", reason="Rủi ro cao, cần review phạm vi Full trước khi thực thi.",
+                          recommended_agent=None, fallback_agent=None, model_id=None)
+        results.append(result)
     if len(results) == 1:
         return results[0]
-    return dict(mode=a.mode, start_step=start, end_step=end, steps=results,
+    return dict(mode=a.mode, profile=profile, skipped_steps=omitted, start_step=start, end_step=end, steps=results,
                 blocked_steps=[r["step"] for r in results if r["status"] in ("BLOCKED", "NEED_CONFIRM")])
 
 
@@ -340,7 +364,9 @@ def resolve_inputs(a, folder, out):
             received["run"] = next(iter(runs))
         elif len(runs) > 1:
             missing.append("Chọn --run để tránh gộp nhiều lượt")
-    if (any(filters.values()) and not selected) or (a.mode == "retest" and not runs):
+    direct_report = (a.step == "7" and not out["sources"] and not a.source
+                     and "results" in received and not (a.case_id or a.priority or a.status))
+    if (any(filters.values()) and not selected and not direct_report) or (a.mode == "retest" and not runs):
         missing.append("Không có bản ghi phù hợp hoặc thiếu metadata lọc")
     if a.mode == "retest" and not a.run_id:
         missing.append("Chọn --run gốc để retest")

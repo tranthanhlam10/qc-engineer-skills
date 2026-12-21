@@ -39,3 +39,7 @@ Thay `<skill>` bằng thư mục chứa SKILL.md này. Chọn thư mục đầu 
 - Kiểm lại `00-context.md` chứa phạm vi, căn cứ, AC, quyết định, điểm còn mở và việc QC làm tiếp. Dùng file này làm đầu vào cho `write-test-plan` khi được yêu cầu.
 - Đọc lại `00-need-confirm.csv`. Chỉ để câu hỏi chưa chốt. Mỗi câu có rủi ro, nguồn, tác động, owner, phần chặn và phần tiếp tục. Nếu không còn câu hỏi, giữ header và nêu giới hạn đã kiểm.
 - Kiểm nguồn cho mọi con số, quyền, ngưỡng, mốc thời gian và nhận định quan trọng. Không đưa thông tin đăng nhập hay bản ghi khách hàng vào đầu ra. Trả kết luận ngắn, câu hỏi ưu tiên và đường dẫn. Không tự tạo TP/TC hoặc đánh dấu release đạt.
+
+## Theo dõi Need Confirm
+
+Liên kết CSV hiện hành ở hàng bước 1 HANDOFF. Khi cập nhật phiên bản, đối chiếu ID và nội dung câu hỏi, giữ lịch sử quyết định còn áp dụng. Status dùng Open, Answered, Resolved hoặc Cancelled. Ghi Asked Date và Due Date dạng YYYY-MM-DD khi có căn cứ. Khi đóng ghi Answer hoặc lý do, Confirmed By, Decision Source và cập nhật Impacted TC cùng AC bị ảnh hưởng. Không tự đóng câu hỏi cũ thiếu trạng thái.

@@ -1,13 +1,29 @@
 ---
 name: qc-pipeline
-description: Điều phối QC qua chat cho ticket mới, tiếp tục HANDOFF, chỉ làm một bước, một khoảng bước hoặc retest. Dùng khi người dùng muốn chạy pipeline QC.
+description: Tổng hợp hôm nay làm gì, việc pending và Need Confirm, verify bug nhanh, chọn Lite/Standard/Full. Điều phối QC qua chat cho ticket mới, tiếp tục HANDOFF, chỉ làm một bước, một khoảng bước hoặc retest. Dùng khi người dùng muốn chạy pipeline QC.
 ---
+
+## Đầu ngày
+
+Khi hỏi hôm nay làm gì, ticket đang chờ, cần retest hoặc follow-up BA/Dev, chạy `python3 scripts/today.py --json` từ repo. Tóm tắt theo nhóm, P0 và hạn, dẫn file nguồn. Nêu cảnh báo, phân biệt dữ liệu local với trạng thái Jira. Chỉ xem thì dừng tại đây.
+
+## Chọn mức QC
+
+Chọn theo rủi ro và giới hạn người dùng, độc lập với --mode. Dùng --profile khi tạo ticket. Ticket đã có thì giữ dữ liệu, đọc Mức QC trong HANDOFF. Chỉ hỏi nếu thiếu thông tin ảnh hưởng quyết định.
+
+- Lite cho bug cô lập có cách tái hiện và expected rõ, rủi ro thấp. Tạo bằng `bash scripts/new-ticket.sh QA-1 --profile lite --branch 5b` hoặc 5a. Một agent kiểm lỗi gốc và biên gần nhất có liên quan. Không cần gọi router nếu tự kiểm đủ hợp đồng 5a/5b trong config/step-dependencies.yaml. Chỉ chạy phần được giao theo test-ui hoặc execute-testcases. Thiếu URL/build UI, phiên đúng role, runbook hoặc MCP bắt buộc của nhánh thì BLOCKED. Chưa rõ expected thì Need Confirm. Ghi một dòng kết quả theo templates/lite.md, cập nhật việc tiếp theo và dùng usage-report.py --append-min với metadata đã có. Không tự tạo bug hoặc báo cáo.
+- Standard cho feature phạm vi rõ, chiến lược đã biết và rủi ro thấp. Dùng --profile standard --mode full để bỏ TP và review riêng. Nếu cần riêng một trong hai thì chỉ định --step 2 hoặc --step 3b, cập nhật hàng ➖ khi nhận việc.
+- Full cho thay đổi giá, trần theo role, phân quyền, migration, nhiều dịch vụ, ảnh hưởng diện rộng hoặc release quan trọng kể cả patch nhỏ. Dùng --profile full. Nếu phát hiện rủi ro khi đang verify, giữ evidence, ghi nhu cầu review và dừng ở phạm vi được giao. Khi mở rộng Lite, bổ sung phần thiếu từ mẫu Full, giữ lịch sử và sửa Mức QC. Yêu cầu chỉ report luôn dừng tại 7.
+
+Khi kết thúc cập nhật bảng Việc trong ngày theo từng nhánh, giữ nhánh song song, ghi DONE khi khép việc và đồng bộ dòng Việc tiếp theo. Xem docs/qc-daily-workflow.md.
+
+## Phân công
 
 Chỉ dùng Claude Code cho test plan và chiến lược ở bước 2. Antigravity có thể dùng model Claude ở mọi bước được giao. Ưu tiên Gemini trên Antigravity cho yêu cầu, TC, review độc lập, UI và báo cáo. Codex phụ trách dữ liệu, backend và bug.
 
 Đọc AGENTS.md ở gốc repo. Xác định ticket, phạm vi và điểm dừng từ yêu cầu mới nhất. Nếu chưa có workspace, dùng scripts/new-ticket.sh với ticket mới hoặc import-existing-ticket cho nguồn có sẵn. Đọc HANDOFF hiện hành và context/source-index.json. Xác minh đúng revision, quyền và mapping. Hỏi phần còn thiếu nếu không suy ra được.
 
-Chạy python3 scripts/route-task.py --ticket QA-1 với mã thật và cờ sau.
+Khi cần định tuyến, chạy python3 scripts/route-task.py --ticket QA-1 với mã thật và cờ sau.
 
 | Ý định | Cờ | Điểm dừng |
 |---|---|---|

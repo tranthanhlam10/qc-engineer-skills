@@ -1,5 +1,7 @@
 # Kế hoạch setup và vận hành QC Agents
 
+[D1 và D2 đã triển khai](docs/qc-daily-workflow.md) · Xem bảng đầu ngày bằng `python3 scripts/today.py`. Chọn Lite, Standard hoặc Full khi tạo ticket. D3–D7 còn trong kế hoạch.
+
 Cập nhật 21/12/2026 · Claude Code, Codex, Antigravity
 
 **Đã triển khai 6.11–6.17.** 6.18–6.19 đang chờ dữ liệu đo thực. Xem [kết quả đánh giá](benchmarks/phase-2.6/benchmark-report.md).
@@ -74,7 +76,7 @@ python3 -m unittest discover -s tests
 
 Kỳ vọng 36/36 liên kết trên máy hiện tại. Nếu sai, xem trước bằng `./scripts/sync.sh --dry-run`, kiểm tra đích và bản sao lưu rồi chạy `./scripts/sync.sh`. Chỉnh skill ở thư mục nguồn. Kiểm tra từng phiên nhận đúng 12 skill và đọc quy tắc xác nhận ghi.
 
-Xem [hướng dẫn MCP](mcp/README.md). Kiểm tra Jira, Google Sheets và Confluence theo tài khoản. Với DB hoặc Airflow, kiểm tra thêm đúng môi trường và quyền theo flow. Danh mục cấu hình chỉ là điểm bắt đầu đối chiếu. Chạy `python3 scripts/discover-models.py` để xem thay đổi model trước khi dùng `--write`.
+Xem [hướng dẫn MCP](mcp/README.md) và [bảng kiểm tài khoản, quyền, plugin theo skill](docs/QC-MCP-ACCESS-AUDIT.md). Ba agent đã có Jira, Google Sheets, Confluence và các MCP DB/Airflow liên quan QC. Claude Code đã được đồng bộ 11 MCP từ Codex ngày 21/12/2026. Kiểm tra đúng project, tab, môi trường và quyền từng flow trước khi đọc hoặc ghi. Chạy `python3 scripts/discover-models.py` để xem thay đổi model trước khi dùng `--write`.
 
 ## 6. Phase 2 · Bàn giao theo ticket
 
@@ -107,6 +109,8 @@ Chỉ xem xét khi đạt điều kiện trong [STATUS](STATUS.md). Thử một 
 Dùng các tab Terminal trong cùng repo. Chỉ đánh giá thêm giao diện theo dõi khi số phiên song song gây khó khăn cho việc quản lý.
 
 ## 9. Quy trình làm việc hằng ngày
+
+**Hướng dẫn chạy hiện hành cho D1–D2** nằm ở [RUN-WORKFLOW.md](docs/RUN-WORKFLOW.md). Bắt đầu ngày bằng `python3 scripts/today.py`, chọn Lite, Standard hoặc Full khi tạo ticket, rồi giao từng bước qua chat. Các ví dụ Phase 2.7 dưới đây vẫn dùng cho ticket đã có hoặc khi muốn chạy riêng một bước.
 
 ### 9.1. Cho một ticket
 

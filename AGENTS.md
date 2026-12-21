@@ -23,6 +23,10 @@ Trả lời và viết tài liệu bằng tiếng Việt, ngắn gọn, dễ hi�
 - Giữ nguyên đầu ra của agent khác. Nếu cần sửa, lưu phiên bản mới và ghi lý do trong HANDOFF.md.
 - Khi kết thúc mỗi lượt QC theo ticket, ghi metadata theo [hướng dẫn sử dụng token và quota](rules/usage.md). Giữ mã công việc khi thử lại, dùng mã lượt mới và để `null` cho số đo chưa có.
 
+## Việc hằng ngày
+
+Dùng `python3 scripts/today.py` để xem bảng đầu ngày. Theo [qc-pipeline](skills/qc-pipeline/SKILL.md) chọn Lite cho verify nhỏ, Standard khi đã rõ chiến lược và rủi ro thấp, Full cho thay đổi quan trọng. Với Lite ghi kết quả ngắn ngay trong HANDOFF. Cập nhật một dòng mỗi nhánh ở bảng Việc trong ngày, giữ các nhánh khác và đồng bộ Việc tiếp theo. Với ticket cũ có thể bổ sung bảng từ mẫu khi nhận việc.
+
 ## Phân vai mặc định
 
 - **Claude Code** chỉ lập test plan và chiến lược kiểm thử ở bước 2. Antigravity có thể dùng model Claude ở mọi bước được giao.

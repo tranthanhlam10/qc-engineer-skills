@@ -8,15 +8,20 @@ import sys
 import tempfile
 from pathlib import Path
 
-usage = "Dùng: ./scripts/new-ticket.sh YNMPECA-9513"
-if len(sys.argv) == 3 and sys.argv[2] in ("-h", "--help"):
-    print(usage)
-    sys.exit(0)
-if len(sys.argv) != 3 or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*-[1-9][0-9]*", sys.argv[2]):
-    sys.exit(usage)
+import argparse
+
+parser = argparse.ArgumentParser(prog="scripts/new-ticket.sh")
+parser.add_argument("ticket", type=str.upper)
+parser.add_argument("--profile", choices=["lite","standard","full"], default="full")
+parser.add_argument("--branch", choices=["5a","5b"])
+args = parser.parse_args(sys.argv[2:])
+if not re.fullmatch(r"[A-Z][A-Z0-9_]*-[1-9][0-9]*", args.ticket):
+    parser.error("Mã ticket không hợp lệ")
+if bool(args.branch) != (args.profile == "lite"):
+    parser.error("Lite cần --branch 5a hoặc 5b. Chỉ dùng --branch cho Lite.")
 
 repo = Path(sys.argv[1])
-ticket = sys.argv[2].upper()
+ticket = args.ticket
 source = repo / "templates/ticket"
 work = repo / "work"
 dest = work / ticket
@@ -35,7 +40,15 @@ try:
     # Prepare the complete workspace before publishing it under the ticket name.
     with tempfile.TemporaryDirectory(dir=work, prefix=".new-ticket-") as tmp:
         draft = Path(tmp) / ticket
-        shutil.copytree(source, draft, ignore=shutil.ignore_patterns(".DS_Store", "__pycache__"))
+        if args.profile == "lite":
+            draft.mkdir()
+            handoff = (source.parent/"lite.md").read_text().replace("<STEP>", args.branch)
+            handoff = handoff.replace("<AGENT>", "Codex" if args.branch == "5a" else "Antigravity")
+        else:
+            shutil.copytree(source, draft, ignore=shutil.ignore_patterns(".DS_Store", "__pycache__"))
+            handoff = handoff.replace("## Tiếp tục từ đây", f"Mức QC · {args.profile}\n\n## Tiếp tục từ đây")
+            if args.profile == "standard":
+                handoff = re.sub(r"(?m)^(\| (?:2|3b)\. [^\n]+?)⬜", r"\1➖ Standard · đã rõ chiến lược, rủi ro thấp", handoff)
         (draft / "HANDOFF.md").write_text(handoff.replace("<TICKET>", ticket), encoding="utf-8")
         if dest.exists() or dest.is_symlink():
             sys.exit(f"Đã tồn tại: {dest}")

@@ -107,10 +107,10 @@ def render(data, dest):
     (dest/"00-context.md").write_text("\n".join(lines)+"\n", encoding="utf-8")
     with (dest/"00-need-confirm.csv").open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
-        w.writerow(HEADERS)
+        w.writerow(HEADERS + ['Status', 'Asked Date', 'Due Date', 'Answer', 'Confirmed By', 'Decision Source', 'Impacted TC'])
         for r in pending:
             refs = " | ".join(k+" · "+data["sources"][k] for k in r["refs"])
-            w.writerow([safe(refs if k == "refs" else r[k]) for k in FIELDS])
+            w.writerow([safe(refs if k == "refs" else r[k]) for k in FIELDS] + ["Open"] + [""] * 6)
     return status
 
 

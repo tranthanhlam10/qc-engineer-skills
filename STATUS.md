@@ -1,5 +1,7 @@
 # Tiến độ QC Agents · 21/12/2026
 
+[D1 và D2 đã triển khai](docs/qc-daily-workflow.md) · Xem bảng đầu ngày bằng `python3 scripts/today.py`. Chọn Lite, Standard hoặc Full khi tạo ticket. D3–D7 còn trong kế hoạch.
+
 [Setup](QC-AGENT-SETUP-PLAN.md) · [Thiết kế và ca nghiệm thu](docs/routing-design.md)
 
 **Đã triển khai đến 6.17.** 6.18 chờ số đo thực. 6.19 giữ routing hiện hành, chưa mở Phase 3. [Báo cáo và quy trình đo](benchmarks/phase-2.6/benchmark-report.md).
@@ -8,6 +10,15 @@
 
 Chỉ dùng Claude Code cho test plan và chiến lược ở bước 2. Antigravity có thể dùng model Claude ở mọi bước được giao. Ưu tiên Gemini trên Antigravity cho yêu cầu, TC, review độc lập, UI và báo cáo. Codex phụ trách dữ liệu, backend và bug.
 
+## QC hằng ngày
+
+- [x] Đồng bộ 11 MCP DB/Airflow từ Codex sang Claude Code. Antigravity đã có 11 server tương ứng. [Bảng kiểm quyền và plugin](docs/QC-MCP-ACCESS-AUDIT.md) ghi rõ phần kết nối được và quyền còn phải xác minh theo ticket.
+
+- [x] D1 · Bảng đầu ngày, theo dõi Need Confirm và tương thích ticket cũ.
+- [x] D2 · Mẫu Lite, Standard bỏ 2 và 3b khi phù hợp, Full giữ đủ bước. Đã kiểm trên workspace tạm và đọc bảng từ hai ticket local. Chưa chạy kiểm thử sản phẩm thật.
+- [x] [Hướng dẫn chạy D1–D2](docs/RUN-WORKFLOW.md) gồm lệnh Terminal, câu chat, bàn giao và kiểm tra.
+- [ ] D3 · Kiểm soát ghi ngoài. D7 có thể làm song song để thu số đo.
+
 ## Bằng chứng hiện tại
 
 | Phạm vi | Kết quả | Giới hạn |
@@ -15,7 +26,7 @@ Chỉ dùng Claude Code cho test plan và chiến lược ở bước 2. Antigra
 | Phase 0–1 | Đã thiết lập. Kiểm tra sync đạt 36/36 liên kết sau khi bổ sung hai skill ở 6.15–6.16. Claude và Gemini dùng chung quy tắc. | Theo rà soát của người dùng, Claude kết nối Jira, Sheets, Confluence. Quyền thực tế tùy phiên. |
 | Phase 2 | Đã có template và script. Bàn giao offline từng đạt. | CHSOLD-35 có nhật ký nhưng 9 hàng tiến độ chưa cập nhật. 12 file nội dung giống mẫu khi đối chiếu, đã loại .gitkeep. |
 | Phase 2.5 | Benchmark vòng 1 đạt 2/3 mẫu mỗi phương án. | Thiếu kiểm routing 9508. Chưa chứng minh tiết kiệm. Chưa mở Phase 3. |
-| Hiện tại | 12 skill, 36/36 liên kết, 29/29 test đạt ngày 21/12/2026 | Kiểm thử cục bộ, chưa chạy retest thật hoặc nghiệm thu chat trên ba CLI. |
+| Hiện tại | 12 skill, 36/36 liên kết, 31/31 test đạt ngày 21/12/2026 | Kiểm thử cục bộ, chưa chạy retest thật hoặc nghiệm thu chat trên ba CLI. |
 
 ### Lỗi đã tái hiện trên CHSOLD-35
 

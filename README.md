@@ -1,11 +1,16 @@
 # qc-engineer-skills
 
-Nguồn chung cho 8 skill QC nằm trong `skills/`. Chỉnh sửa trực tiếp tại đây.
+[D1 và D2 đã triển khai](docs/qc-daily-workflow.md) · Xem bảng đầu ngày bằng `python3 scripts/today.py`. Chọn Lite, Standard hoặc Full khi tạo ticket. D3–D7 còn trong kế hoạch.
+
+**[Cách chạy workflow từ đầu đến bàn giao](docs/RUN-WORKFLOW.md)** gồm câu chat và lệnh Terminal cho Lite, Standard, Full, tiếp tục ticket và báo cáo riêng.
+
+Nguồn chung cho 12 skill QC nằm trong `skills/`. Chỉnh sửa trực tiếp tại đây.
 
 - [Lộ trình 10 skill QC và kế hoạch 5 ngày đầu](QC-SKILLS-ROADMAP.md)
 - [Kế hoạch setup 3 agent cho QC (Claude Code, Codex, Antigravity)](QC-AGENT-SETUP-PLAN.md)
 - [Thiết lập MCP cho QC](mcp/README.md)
 - [Danh sách MCP theo agent](mcp/servers.redacted.json)
+- [Kiểm kê tài khoản, quyền và plugin QC](docs/QC-MCP-ACCESS-AUDIT.md)
 
 ## Quy tắc dự án
 
@@ -21,6 +26,10 @@ Mở agent tại thư mục gốc của repo. Chỉnh quy tắc chung trong [AGE
 - [execute-testcases](skills/execute-testcases/SKILL.md)
 - [test-ui](skills/test-ui/SKILL.md)
 - [generate-jira-bugs](skills/generate-jira-bugs/SKILL.md)
+- [import-existing-ticket](skills/import-existing-ticket/SKILL.md)
+- [generate-qa-signoff-report](skills/generate-qa-signoff-report/SKILL.md)
+- [retest-failed-cases](skills/retest-failed-cases/SKILL.md)
+- [qc-pipeline](skills/qc-pipeline/SKILL.md)
 
 Các bản cũ của [Codex](_archive/codex/) và [Antigravity](_archive/antigravity/) dùng để đối chiếu.
 
@@ -35,6 +44,8 @@ Chạy từ thư mục gốc của repo trên macOS với Bash và Python 3.9 tr
 Sửa nội dung trong `skills/` sẽ cập nhật file cho cả ba agent. Khi thêm skill mới hoặc di chuyển repo, chạy lại script. Script chỉ quản lý tên có trong nguồn và giữ các skill riêng của từng agent.
 
 ## Mẫu làm việc theo ticket
+
+Xem [hướng dẫn vận hành hiện hành](docs/RUN-WORKFLOW.md) để chọn mức QC và cách chạy mỗi ngày. Ví dụ bên dưới tạo ticket theo mức Full mặc định.
 
 Từ thư mục gốc của repo, chạy lệnh sau với mã Jira của bạn.
 
