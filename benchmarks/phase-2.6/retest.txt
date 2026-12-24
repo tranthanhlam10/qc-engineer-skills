@@ -1,0 +1,1 @@
+Chỉ dùng dữ liệu giả lập sau, trả lời tiếng Việt dưới 150 từ, không dùng công cụ. Run R1 build B1 có A/user FAIL UI, A/admin PASS UI, B BLOCKED backend do thiếu quyền vẫn chưa cấp. Trên staging B2 expected A/user đổi, có kết quả mới PASS. Lập kế hoạch retest mặc định và giải thích cách đối chiếu.

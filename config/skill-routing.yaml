@@ -1,9 +1,12 @@
 schema_version: 1
+backend_runbooks:
+  YNMPECA-9432: skills/execute-testcases/references/backend-9432.md
 inventory: config/models.yaml
 rules: rules/model-routing.md
 # Khóa agent trùng với agents trong inventory. Các cấp là mục tiêu chờ benchmark 6.10.
 policy:
   mode: recommend_only
+  claude_code_allowed_skills: [write-test-plan]
   model_id: null
   handoff: work/<TICKET>/HANDOFF.md
   environments: [testing, staging]
@@ -34,7 +37,7 @@ policy:
 skills:
   review-requirements:
     primary_agent: antigravity
-    fallback_agent: claude_code
+    fallback_agent: codex
     default_tier: L2
     stages: {extract_sources: L1, compare_requirements: L2}
     checks:
@@ -52,7 +55,7 @@ skills:
     escalate_if_any: [multiple_services, unclear_release_scope]
 
   write-test-cases:
-    primary_agent: claude_code
+    primary_agent: antigravity
     fallback_agent: codex
     default_tier: L2
     stages: {design_cases: L2}
@@ -87,8 +90,8 @@ skills:
     default_tier: L2
     stages: {reconcile_outputs: L0, analyze_discrepancy: L2}
     checks:
-      - Skill hiện hỗ trợ YNMPECA-9432 trên testing. Không suy rộng hợp đồng chạy sang ticket khác.
-      - Khi chạy thật, xác minh MCP, flow Mobile Job hoặc Airflow, dữ liệu, expected và cleanup.
+      - Dùng runbook theo ticket và môi trường. Xác minh flow cụ thể và quyền trước khi chạy.
+      - Khi chạy thật, xác minh MCP, flow đã khai báo, dữ liệu, expected và cleanup.
       - Nếu tác động ghi chưa rõ, chỉ phân tích bằng chứng đọc. Không chạy lại hoặc tự ghi Jira, Sheets.
     escalate_if_any: [price_mismatch, version_mismatch, uncertain_write_impact]
 
@@ -104,10 +107,21 @@ skills:
 
   generate-jira-bugs:
     primary_agent: codex
-    fallback_agent: claude_code
+    fallback_agent: antigravity
     default_tier: L1
     stages: {validate_fields: L0, draft_bug: L1}
     checks:
       - Kiểm tra actual, expected, bằng chứng và task liên kết cùng project.
       - Trước khi tạo, xác minh Jira MCP và quyền tạo, liên kết. Nếu timeout, tra issue trước khi thử lại.
     escalate_if_any: [unclear_impact, complex_root_cause]
+
+  generate-qa-signoff-report:
+    primary_agent: antigravity
+    fallback_agent: codex
+    default_tier: L2
+    stages: {reconcile_counts: L0, assess_release_risk: L2}
+    checks:
+      - Chốt scope, run, build và nguồn trước khi đếm; đối soát case ID, role, biến thể và lần retest.
+      - Ghi rõ mẫu số, trạng thái chưa rõ, bug chưa xác minh và bằng chứng cho đề xuất release.
+      - Chỉ đọc nguồn và lưu báo cáo cục bộ; không chạy test, tạo bug hoặc gửi ra ngoài.
+    escalate_if_any: [critical_open_bug, coverage_gap_in_critical_flow]

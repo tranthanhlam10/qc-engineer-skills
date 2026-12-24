@@ -23,10 +23,25 @@ Trả lời và viết tài liệu bằng tiếng Việt, ngắn gọn, dễ hi�
 - Giữ nguyên đầu ra của agent khác. Nếu cần sửa, lưu phiên bản mới và ghi lý do trong HANDOFF.md.
 - Khi kết thúc mỗi lượt QC theo ticket, ghi metadata theo [hướng dẫn sử dụng token và quota](rules/usage.md). Giữ mã công việc khi thử lại, dùng mã lượt mới và để `null` cho số đo chưa có.
 
+## Việc hằng ngày
+
+Dùng `python3 scripts/today.py` để xem bảng đầu ngày. Theo [qc-pipeline](skills/qc-pipeline/SKILL.md) chọn Lite cho verify nhỏ, Standard khi đã rõ chiến lược và rủi ro thấp, Full cho thay đổi quan trọng. Với Lite chép dòng tổng hợp kết quả vào HANDOFF. Cập nhật một dòng mỗi nhánh ở bảng Việc trong ngày, giữ các nhánh khác và đồng bộ Việc tiếp theo. Với ticket cũ có thể bổ sung bảng từ mẫu khi nhận việc.
+
+Mọi kết quả test nằm chung một mẫu `work/<TICKET>/runs/<RUN>/results.csv`, dùng cho retest và báo cáo. Agent tự chạy thì ghi bằng `python3 scripts/record-results.py`, bộ test tự động (Allure hoặc JUnit XML) thì nhập bằng `python3 scripts/import-results.py`. Không gõ tay bảng kết quả hay số liệu báo cáo. PASS phải trả lời đủ từng ý của expected và có file bằng chứng thật, chưa đủ thì ghi REVIEW. Đọc phần script in ra, chỉ mở file thô của case FAIL hoặc REVIEW. Chạy các script này từ gốc repo.
+
 ## Phân vai mặc định
 
-- **Claude Code** soạn test plan, test case và review cuối.
+- **Claude Code** chỉ lập test plan và chiến lược kiểm thử ở bước 2. Antigravity có thể dùng model Claude ở mọi bước được giao.
 - **Codex** tạo test data, chạy testcase backend và lập bug Jira.
-- **Antigravity** đọc tài liệu dài, kiểm thử UI, review chéo và hỗ trợ khi agent khác hết quota.
+- **Antigravity** ưu tiên Gemini để rà yêu cầu, viết TC, review ở phiên độc lập, kiểm thử UI và tổng hợp báo cáo.
 
 Dùng các skill trong `skills/`. Thực hiện theo phân công cụ thể của người dùng nếu có.
+
+Tài liệu mô tả repo chỉ nằm ở `README.md` và `docs/`. Cập nhật file có sẵn, lần review mới thì thêm vào `docs/review/`. Không tạo tài liệu mới ở gốc repo.
+
+
+## Kiểm tra trước khi bàn giao
+
+- Cập nhật hàng tiến độ và agent thực tế sau mỗi lượt. Ghi phiên bản, đường dẫn đầu ra, người xử lý và điều kiện tiếp tục. Ưu tiên workspace ticket. Với artefact ngoài repo, ghi đường dẫn tuyệt đối và kiểm tra phiên nhận đọc được.
+- Mỗi bước dùng một phiên mới, mở bằng đầu ra của `python3 scripts/brief.py <TICKET> --step <BƯỚC>`. Chỉ dùng tiếp phiên cũ khi vẫn đúng ticket, đúng bước và vừa làm xong. Cần đổi model thì mở phiên mới. Review chéo dùng phiên độc lập, lưu người viết và người review. Đọc AC và bản cần review trước nhận xét cũ.
+- Ghi tham chiếu preview, thời điểm và phạm vi người dùng xác nhận trước mỗi lần ghi ngoài. Sau ghi, lưu kết quả đọc lại. Khi bằng chứng cũ thiếu, ghi chưa xác minh.

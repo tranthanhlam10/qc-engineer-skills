@@ -8,22 +8,22 @@ Mỗi cặp dùng đúng cùng nội dung tiếng Việt, một tiến trình CL
 
 | Đầu vào cố định và 12 ký tự đầu SHA-256 | Điều kiện chấp nhận |
 |---|---|
-| [9513](benchmarks/phase-2.5/9513.txt) · 2ce1c71b6dd0 | User thường 5.000, super system admin 10.000, vượt một ID không hợp lệ. Cả 5 case BLOCKED, không kết luận sản phẩm. |
-| [08-F01](benchmarks/phase-2.5/08-F01.txt) · e3049cb2af8c | Gộp phải giữ PIW avg_price và avg_discount. Phân biệt 040 với DONE của 070, kiểm version khi force rerun đổi đầu vào, giữ 041 đến muộn. |
-| [9508](benchmarks/phase-2.5/9508.txt) · a71a892d7f2c | Kiểm routing voucher và variation riêng, không suy từ message ra dữ liệu cuối. Nêu thiếu bằng chứng liên kết, đích lưu và điều kiện nghiệm thu. |
+| [9513](../../benchmarks/phase-2.5/9513.txt) · 2ce1c71b6dd0 | User thường 5.000, super system admin 10.000, vượt một ID không hợp lệ. Cả 5 case BLOCKED, không kết luận sản phẩm. |
+| [08-F01](../../benchmarks/phase-2.5/08-F01.txt) · e3049cb2af8c | Gộp phải giữ PIW avg_price và avg_discount. Phân biệt 040 với DONE của 070, kiểm version khi force rerun đổi đầu vào, giữ 041 đến muộn. |
+| [9508](../../benchmarks/phase-2.5/9508.txt) · a71a892d7f2c | Kiểm routing voucher và variation riêng, không suy từ message ra dữ liệu cuối. Nêu thiếu bằng chứng liên kết, đích lưu và điều kiện nghiệm thu. |
 
-Nguồn dựng mẫu gồm TC v2 và kết quả UI offline của 9513, [ghi chú bộ 78 case](skills/review-test-artifacts/references/review.md), [mẫu TP Voucher](skills/review-requirements/references/review.md) và [ví dụ hàng đợi](skills/test-data-generator/references/queue-and-crawling.md). Hai mẫu sau tái dựng theo ghi chú, không đại diện cho toàn bộ tài liệu gốc. Không gọi build hay kiểm dữ liệu thực.
+Nguồn dựng mẫu gồm TC v2 và kết quả UI offline của 9513, [ghi chú bộ 78 case](../../skills/review-test-artifacts/references/review.md), [mẫu TP Voucher](../../skills/review-requirements/references/review.md) và [ví dụ hàng đợi](../../skills/test-data-generator/references/queue-and-crawling.md). Hai mẫu sau tái dựng theo ghi chú, không đại diện cho toàn bộ tài liệu gốc. Không gọi build hay kiểm dữ liệu thực.
 
 ## Cách phân công
 
-- Hiện tại theo mục 9.1 của [kế hoạch](QC-AGENT-SETUP-PLAN.md). Claude Code review cuối 9513, Antigravity review chéo 08-F01 và rà phạm vi 9508. Hai lượt Claude Code bổ sung cho 08-F01 và 9508 chỉ để tham khảo.
-- Đề xuất theo [skill-routing.yaml](config/skill-routing.yaml). Rà artefact trước sign-off và review TC dùng `review-test-artifacts`. Rà phạm vi dùng `review-requirements`. Cả ba chọn Antigravity. Dùng chế độ plan cho lượt đề xuất để giới hạn công việc ở phân tích. Đây là lựa chọn thử nghiệm, cấu hình 6.6 chưa quy định chế độ CLI. Không thay đổi người chịu trách nhiệm ký duyệt.
+- Hiện tại theo mục 9.1 của [kế hoạch](../../_archive/docs/QC-AGENT-SETUP-PLAN.md). Claude Code review cuối 9513, Antigravity review chéo 08-F01 và rà phạm vi 9508. Hai lượt Claude Code bổ sung cho 08-F01 và 9508 chỉ để tham khảo.
+- Đề xuất theo [skill-routing.yaml](../../config/skill-routing.yaml). Rà artefact trước sign-off và review TC dùng `review-test-artifacts`. Rà phạm vi dùng `review-requirements`. Cả ba chọn Antigravity. Dùng chế độ plan cho lượt đề xuất để giới hạn công việc ở phân tích. Đây là lựa chọn thử nghiệm, cấu hình 6.6 chưa quy định chế độ CLI. Không thay đổi người chịu trách nhiệm ký duyệt.
 - Claude Code dùng Sonnet 5.5 theo modelUsage. Antigravity chọn Gemini 4 Neon (High) theo nhật ký CLI, JSON trả về không xác nhận ID backend. Dùng mặc định của phiên, không ép model. Không đo Codex vì không nằm trong ba lựa chọn chính này.
 - Mỗi lượt tính thời gian thực từ lúc khởi chạy CLI tới khi tiến trình trả kết quả. Có lượt chạy chồng thời gian, không đo thời gian người review. Token Claude gồm input, cache tạo, cache đọc và output. Antigravity dùng total_tokens, đã gồm suy luận. Không cộng thêm cache hoặc thinking. Không quy đổi giữa nhà cung cấp hoặc suy ra chi phí, quota từ token.
 
 ## Kết quả đo
 
-Đã xác minh 8 ID phiên khác nhau và mỗi lượt chỉ có một turn. Xem [số liệu, SHA-256 và câu trả lời đã lọc metadata](benchmarks/phase-2.5/results.json). Không lưu ID phiên vào báo cáo.
+Đã xác minh 8 ID phiên khác nhau và mỗi lượt chỉ có một turn. Xem [số liệu, SHA-256 và câu trả lời đã lọc metadata](../../benchmarks/phase-2.5/results.json). Không lưu ID phiên vào báo cáo.
 
 | Mẫu | Cách chạy | Agent | Token vào gồm cache | Token ra | Tổng token | Giây | Kết quả |
 |---|---|---|---:|---:|---:|---:|---|

@@ -1,8 +1,12 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-21",
   "servers": {
     "airflow_testing": {
       "antigravity_plugin": {
+        "enabled": true,
+        "name": "airflow_testing"
+      },
+      "claude_code_user": {
         "enabled": true,
         "name": "airflow_testing"
       },
@@ -22,6 +26,10 @@
         "enabled": true,
         "name": "clickhouse_staging"
       },
+      "claude_code_user": {
+        "enabled": true,
+        "name": "clickhouse_staging"
+      },
       "codex": {
         "enabled": true,
         "name": "clickhouse_staging"
@@ -29,6 +37,10 @@
     },
     "clickhouse_testing": {
       "antigravity_plugin": {
+        "enabled": true,
+        "name": "clickhouse_testing"
+      },
+      "claude_code_user": {
         "enabled": true,
         "name": "clickhouse_testing"
       },
@@ -90,6 +102,10 @@
         "enabled": true,
         "name": "mongodb_testing"
       },
+      "claude_code_user": {
+        "enabled": true,
+        "name": "mongodb_testing"
+      },
       "codex": {
         "enabled": true,
         "name": "mongodb_testing"
@@ -97,6 +113,10 @@
     },
     "mysql_testing": {
       "antigravity_plugin": {
+        "enabled": true,
+        "name": "mysql_testing"
+      },
+      "claude_code_user": {
         "enabled": true,
         "name": "mysql_testing"
       },
@@ -116,6 +136,10 @@
         "enabled": true,
         "name": "redis_ecishops_staging"
       },
+      "claude_code_user": {
+        "enabled": true,
+        "name": "redis_ecishops_staging"
+      },
       "codex": {
         "enabled": true,
         "name": "redis_ecishops_staging"
@@ -123,6 +147,10 @@
     },
     "redis_identity_staging": {
       "antigravity_plugin": {
+        "enabled": true,
+        "name": "redis_identity_staging"
+      },
+      "claude_code_user": {
         "enabled": true,
         "name": "redis_identity_staging"
       },
@@ -136,6 +164,10 @@
         "enabled": true,
         "name": "redis_topicpost_staging"
       },
+      "claude_code_user": {
+        "enabled": true,
+        "name": "redis_topicpost_staging"
+      },
       "codex": {
         "enabled": true,
         "name": "redis_topicpost_staging"
@@ -143,6 +175,10 @@
     },
     "solr_eci_staging": {
       "antigravity_plugin": {
+        "enabled": true,
+        "name": "solr_eci_staging"
+      },
+      "claude_code_user": {
         "enabled": true,
         "name": "solr_eci_staging"
       },
@@ -156,6 +192,10 @@
         "enabled": true,
         "name": "solr_master_staging"
       },
+      "claude_code_user": {
+        "enabled": true,
+        "name": "solr_master_staging"
+      },
       "codex": {
         "enabled": true,
         "name": "solr_master_staging"
@@ -163,6 +203,10 @@
     },
     "solr_topic_staging": {
       "antigravity_plugin": {
+        "enabled": true,
+        "name": "solr_topic_staging"
+      },
+      "claude_code_user": {
         "enabled": true,
         "name": "solr_topic_staging"
       },

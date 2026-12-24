@@ -160,6 +160,18 @@ agents:
       - jira
       - google-sheets
       - confluence
+      - clickhouse_testing
+      - mongodb_testing
+      - mysql_testing
+      - airflow_testing
+      - redis_identity_staging
+      - redis_topicpost_staging
+      - redis_ecishops_staging
+      - solr_master_staging
+      - solr_topic_staging
+      - solr_eci_staging
+      - clickhouse_staging
+    mcp_checked_on: '2026-12-21'
     access: unknown
     models:
     - id: claude-sonnet-5-5

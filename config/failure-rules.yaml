@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "note": "Phân loại sơ bộ lỗi test theo thông báo, xét từ trên xuống. Chỉ product giữ trạng thái FAIL, nhóm khác chuyển REVIEW để người xem lại. Cú pháp JSON để đọc bằng thư viện chuẩn Python.",
+  "rules": [
+    {"cause": "product", "pattern": "^(Error: )?expect\\(|AssertionError|Schema validation failed"},
+    {"cause": "environment", "pattern": "not Ready after|ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|net::ERR_|Transport closed|(status|HTTP|code)\\D{0,20}50[234]\\b|\\[ioredis\\]|NOAUTH|WRONGPASS|Access denied for user"},
+    {"cause": "test", "pattern": "strict mode violation|Timeout \\d+ms exceeded|Test timeout of|waiting for (locator|selector)"}
+  ]
+}

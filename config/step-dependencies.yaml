@@ -1,0 +1,198 @@
+schema_version: 1
+policy:
+  input_resolution: requested_step_only
+  source_selection: prefer_current_handoff_or_explicit_version
+  validate_content: true
+  placeholder_is_missing: true
+  missing_input: BLOCKED
+  missing_business_decision: Need Confirm
+  outside_scope: NOT_APPLICABLE
+  outside_scope_counts_as_complete: false
+  external_write: preview_and_confirmation_per_operation
+  environments_for_execution: [testing, staging]
+
+# sources là các lựa chọn thay thế cho cùng một đầu vào.
+# conditional_access chỉ áp dụng khi chọn nguồn hoặc thao tác tương ứng.
+steps:
+  '1':
+    name: Rà yêu cầu
+    skill: review-requirements
+    required:
+      requirement_source:
+        sources: [jira, wiki, spec, local_text]
+        check: Có nội dung nghiệp vụ để rà, có ID hoặc phiên bản truy vết.
+      scope:
+        sources: [request, handoff, requirement_source]
+        check: Xác định tính năng hoặc luồng cần rà.
+    optional: [technical_spec, design, decisions]
+    conditional_access:
+      jira: [jira_read]
+      wiki: [confluence_read]
+    outputs: [00-context.md, 00-need-confirm.csv]
+
+  '2':
+    name: Viết test plan
+    skill: write-test-plan
+    required:
+      requirements:
+        sources: [requirements_digest, jira, wiki, spec, local_text]
+        check: Có mục tiêu và hành vi có thể đối chiếu.
+      scope:
+        sources: [request, handoff, requirements]
+        check: Nêu phần cần kiểm và giới hạn.
+      confirmed_rules:
+        sources: [requirements, decision_log, approved_spec]
+        check: Có căn cứ cho rule trong phạm vi. Ghi riêng điểm chưa chốt.
+    optional: [existing_test_plan, architecture, release_constraints]
+    conditional_access:
+      jira: [jira_read]
+      wiki: [confluence_read]
+    outputs: [01-test-plan.md]
+
+  '3':
+    name: Viết test case
+    skill: write-test-cases
+    required:
+      acceptance_criteria:
+        sources: [requirements_digest, jira, wiki, spec, local_text]
+        check: Có AC hoặc hành vi kiểm chứng được theo phạm vi yêu cầu.
+      business_rules:
+        sources: [acceptance_criteria, decision_log, approved_spec]
+        check: Đủ căn cứ cho expected của từng nhánh được thiết kế.
+    optional: [test_plan, existing_cases, test_data]
+    conditional_access:
+      jira: [jira_read]
+      wiki: [confluence_read]
+      sheets_read: [sheets_read]
+      sheets_write: [sheets_write, external_write_confirmation]
+    outputs: [02-test-cases.md]
+
+  '3b':
+    name: Review test plan hoặc test case
+    skill: review-test-artifacts
+    required:
+      artifact:
+        sources: [local_test_plan, local_test_cases, markdown, csv, sheets]
+        check: Có ít nhất một TP hoặc bộ TC thực tế và xác định được phiên bản.
+      acceptance_criteria:
+        sources: [requirements_digest, jira, wiki, spec, local_text]
+        check: Có AC ứng với phần cần review.
+    optional: [business_decisions, test_plan, previous_findings]
+    required_access: [independent_review_session]
+    conditional_access:
+      jira: [jira_read]
+      wiki: [confluence_read]
+      sheets: [sheets_read]
+    outputs: [02-review.md, 02-findings.csv, 02-coverage.csv]
+
+  '4':
+    name: Tạo dữ liệu kiểm thử
+    skill: test-data-generator
+    required:
+      cases:
+        sources: [local_test_cases, sheets, approved_case_extract]
+        check: Có ID, điều kiện trước, biến thể và expected để tạo fixture.
+      schema:
+        sources: [schema_document, local_source, database_mcp]
+        check: Khớp đích và phiên bản dữ liệu cần dùng.
+      data_contract:
+        sources: [runbook, approved_spec, decision_log]
+        check: Xác định định dạng, mapping và phạm vi dữ liệu tổng hợp.
+    optional: [test_plan, existing_fixture, cleanup_notes]
+    conditional_access:
+      sheets: [sheets_read]
+      database_mcp: [database_schema_read]
+    outputs: [03-data/README.md, '03-data/<fixture>']
+
+  '5a':
+    name: Chạy kiểm thử backend
+    skill: execute-testcases
+    required:
+      cases:
+        sources: [local_test_cases, sheets, approved_case_extract]
+        check: Có tập ID cần chạy và điều kiện từng case.
+      expected:
+        sources: [cases, approved_spec, expected_fixture]
+        check: Có căn cứ cho từng case và cách đối soát.
+      test_data:
+        sources: [local_fixture, approved_existing_data, cases]
+        check: Có dữ liệu đúng môi trường hoặc case ghi rõ không cần dữ liệu.
+      environment:
+        sources: [request, handoff, runbook]
+        check: Xác minh đích testing hoặc staging.
+      runbook:
+        sources: [ticket_runbook, verified_shared_runbook]
+        check: Runbook đúng ticket, môi trường, flow và đủ bước xác minh, dọn dữ liệu.
+    optional: [prior_runs, test_plan]
+    required_access: [verified_flow_mcp]
+    conditional_access:
+      sheets: [sheets_read]
+      external_write: [verified_write_permission, external_write_confirmation]
+    outputs: ['runs/<RUN_ID>/results.csv', 'runs/<RUN_ID>/evidence/', 04-results-backend.md]
+
+  '5b':
+    name: Chạy kiểm thử UI
+    skill: test-ui
+    required:
+      cases:
+        sources: [local_test_cases, sheets, approved_case_extract]
+        check: Có tập ID, bước thao tác và role cần kiểm.
+      expected:
+        sources: [cases, approved_spec]
+        check: Có kết quả quan sát được cho từng case.
+      test_data:
+        sources: [local_fixture, approved_existing_data, cases]
+        check: Có dữ liệu đúng đích hoặc case ghi rõ không cần dữ liệu.
+      target_build:
+        sources: [request, handoff, release_record]
+        check: Có URL truy cập được trên testing hoặc staging và mã build.
+    optional: [prior_runs, test_plan, browser_matrix]
+    required_access: [browser_available, authenticated_required_role]
+    conditional_access:
+      sheets: [sheets_read]
+      external_write: [verified_write_permission, external_write_confirmation]
+      sheets_write: [sheets_write, external_write_confirmation]
+    outputs: ['runs/<RUN_ID>/results.csv', 'runs/<RUN_ID>/evidence/', 04-results-ui.md]
+
+  '6':
+    name: Chuẩn bị Jira bug
+    skill: generate-jira-bugs
+    required:
+      actual:
+        sources: [run_results, backend_result, ui_result, sheets, run_note]
+        check: Có hành vi sai lệch quan sát được và ID case hoặc run.
+      expected:
+        sources: [case, approved_spec, expected_fixture]
+        check: Có căn cứ cho expected ứng với actual.
+      evidence:
+        sources: [run_evidence, screenshot, trace, log]
+        check: Truy vết được môi trường, bước lỗi và lượt chạy.
+      related_task:
+        sources: [jira, handoff, request]
+        check: Xác minh task Jira liên quan thuộc cùng project.
+    optional: [severity_hint, reproducibility, owner]
+    required_access: [jira_read]
+    conditional_access:
+      sheets: [sheets_read]
+      publish: [jira_write, external_write_confirmation]
+    outputs: [05-bugs.md]
+
+  '7':
+    name: Tổng hợp báo cáo QA
+    skill: generate-qa-signoff-report
+    procedure: skills/generate-qa-signoff-report/SKILL.md
+    required:
+      scope:
+        sources: [request, handoff, execution_manifest]
+        check: Có tập case trong phạm vi hoặc tiêu chí lọc xác định được.
+      run:
+        sources: [run_results, execution_manifest, backend_result, ui_result, sheets, csv]
+        check: Xác định lượt chạy, môi trường và build của kết quả.
+      results:
+        sources: [run_results, backend_result, ui_result, sheets, csv]
+        check: Có dữ liệu từng case hoặc báo cáo đối soát được. Phân biệt kết quả thiếu với 0.
+    optional: [jira_bugs, evidence, test_plan, release_criteria]
+    conditional_access:
+      sheets: [sheets_read]
+      jira_bugs: [jira_read]
+    outputs: [04-results.md, 04-results.csv]

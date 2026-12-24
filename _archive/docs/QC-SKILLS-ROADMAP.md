@@ -1,4 +1,8 @@
+> **Bản lưu ngày 24/12/2026, không còn cập nhật.** Nội dung hiện hành ở `docs/ROADMAP.md`. Link bên dưới theo cấu trúc cũ.
+
 # Kế hoạch mở rộng qc-engineer-skills
+
+> Đây là đề xuất ban đầu ngày 15/12. Xem [tình trạng các skill và hướng phát triển hiện tại](STATUS.md#skills) cùng [thứ tự ưu tiên của pipeline](STATUS.md#next) trước khi chọn việc mới.
 
 **15/12/2026 · Codex · 10 skill đề xuất · Phạm vi bản đầu**
 

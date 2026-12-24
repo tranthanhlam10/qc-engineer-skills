@@ -25,20 +25,36 @@ class Route(unittest.TestCase):
         parsed = api["args_for"](["--ticket", "QC-1", "--skill", skill, *args])
         return api["route"](parsed, self.folder, CFG, self.agents)
 
+    def test_shared_claude_only_for_planning(self):
+        for name, route in CFG["skills"].items():
+            if name != "write-test-plan":
+                self.assertNotIn("claude_code", (route["primary_agent"], route["fallback_agent"]))
+        self.assertEqual(self.go(skill="write-test-plan")["recommended_agent"], "claude_code")
+        self.assertEqual(self.go("--quota", "claude_code=100", skill="write-test-plan")["recommended_agent"], "antigravity")
+        self.agents["antigravity"]["models"] = [
+            dict(id="claude-opus", tier="L3", smoke_test="passed"),
+            dict(id="gemini-example", tier="L3", smoke_test="passed")]
+        self.assertEqual(self.go("--complexity", "high")["model_id"], "gemini-example")
+        self.agents["antigravity"]["models"].pop()
+        result = self.go("--complexity", "high")
+        self.assertEqual((result["recommended_agent"], result["model_id"]), ("antigravity", "claude-opus"))
+        self.agents["antigravity"]["models"][0]["smoke_test"] = "not_run"
+        self.assertIsNone(self.go("--complexity", "high")["model_id"])
+
     def test_unknown_and_tier(self):
         d = self.go("--complexity", "high")
-        self.assertEqual(d["quota"]["claude_code"]["action"], "unknown")
+        self.assertEqual(d["quota"]["antigravity"]["action"], "unknown")
         self.assertEqual((d["recommended_agent"], d["model_tier"], d["model_id"]),
-                         ("claude_code", "L3", None))
+                         ("antigravity", "L3", None))
         self.assertEqual(self.go("--risk", "ws_ms_pricing")["model_tier"], "L3")
 
     def test_exhausted(self):
-        args = ["--quota", "claude_code=100"]
+        args = ["--quota", "antigravity=100"]
         self.assertEqual(self.go(*args)["recommended_agent"], "codex")
         self.assertEqual(self.go(*args, "--quota", "codex=100")["status"], "BLOCKED")
 
     def test_no_agent(self):
-        d = self.go("--exclude", "claude_code", "--exclude", "codex")
+        d = self.go("--exclude", "antigravity", "--exclude", "codex")
         self.assertIsNone(d["recommended_agent"])
         self.assertEqual(d["status"], "BLOCKED")
 
@@ -59,7 +75,7 @@ class Route(unittest.TestCase):
     def test_log(self):
         now = datetime.now(timezone.utc).isoformat()
         row = dict(time=now, task_id="A", run_id="r1", step="3", skill="write-test-cases",
-                   agent="claude_code", provider="anthropic", result="accepted",
+                   agent="antigravity", provider="google", result="accepted",
                    quota=[dict(window="5h", source="cli", measured_at=now, used_percent=100)])
         log = self.folder / "usage-log.jsonl"
         log.write_text(json.dumps(row))
@@ -85,6 +101,32 @@ class Route(unittest.TestCase):
         m = self.agents["codex"]["models"][0]
         m.update(tier="L2", smoke_test="passed")
         self.assertEqual(self.go()["model_id"], m["id"])
+
+    def test_bad_usage_and_exhausted(self):
+        now = datetime.now(timezone.utc).isoformat()
+        row = dict(time=now, task_id="A", run_id="r1", step="3", skill="write-test-cases",
+                   agent="antigravity", provider="google", result="accepted",
+                   quota=[dict(window="5h", source="cli", measured_at=now, used_percent=100)])
+        log = self.folder / "usage-log.jsonl"
+        log.write_text(json.dumps(row) + "\n{invalid\n")
+        d = self.go()
+        self.assertEqual(d["recommended_agent"], "codex")
+        self.assertEqual(d["quota"]["antigravity"]["action"], "exhausted")
+        self.assertTrue(any("dòng 2" in w for w in d["warnings"]))
+
+    def test_backend_runbook(self):
+        args = ("--environment", "testing", "--verified-mcp", "codex=mysql_testing",
+                "--verified-mcp", "codex=clickhouse_testing")
+        parsed = api["args_for"](["--ticket", "QC-1", "--skill", "execute-testcases", *args])
+        self.assertEqual(api["route"](parsed, self.folder, CFG, self.agents)["status"], "BLOCKED")
+        sample = ROOT / CFG["backend_runbooks"]["YNMPECA-9432"]
+        local = self.folder / "backend-runbook.md"
+        local.write_text(sample.read_text().replace("ticket: YNMPECA-9432", "ticket: QC-1"))
+        self.assertEqual(self.go(*args, skill="execute-testcases")["recommended_agent"], "codex")
+        self.assertEqual(self.go("--environment", "testing", skill="execute-testcases")["status"], "BLOCKED")
+        local.unlink()
+        parsed.ticket = "YNMPECA-9432"
+        self.assertEqual(api["route"](parsed, self.folder, CFG, self.agents)["recommended_agent"], "codex")
 
     def test_all_skills(self):
         for name in CFG["skills"]:
