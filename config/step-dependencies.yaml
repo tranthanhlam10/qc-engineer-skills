@@ -128,7 +128,7 @@ steps:
     conditional_access:
       sheets: [sheets_read]
       external_write: [verified_write_permission, external_write_confirmation]
-    outputs: [04-results-backend.md, 'runs/<RUN_ID>/']
+    outputs: ['runs/<RUN_ID>/results.csv', 'runs/<RUN_ID>/evidence/', 04-results-backend.md]
 
   '5b':
     name: Chạy kiểm thử UI
@@ -152,14 +152,14 @@ steps:
       sheets: [sheets_read]
       external_write: [verified_write_permission, external_write_confirmation]
       sheets_write: [sheets_write, external_write_confirmation]
-    outputs: [04-results-ui.md, 'runs/<RUN_ID>/']
+    outputs: ['runs/<RUN_ID>/results.csv', 'runs/<RUN_ID>/evidence/', 04-results-ui.md]
 
   '6':
     name: Chuẩn bị Jira bug
     skill: generate-jira-bugs
     required:
       actual:
-        sources: [backend_result, ui_result, sheets, run_note]
+        sources: [run_results, backend_result, ui_result, sheets, run_note]
         check: Có hành vi sai lệch quan sát được và ID case hoặc run.
       expected:
         sources: [case, approved_spec, expected_fixture]
@@ -186,13 +186,13 @@ steps:
         sources: [request, handoff, execution_manifest]
         check: Có tập case trong phạm vi hoặc tiêu chí lọc xác định được.
       run:
-        sources: [execution_manifest, backend_result, ui_result, sheets, csv]
+        sources: [run_results, execution_manifest, backend_result, ui_result, sheets, csv]
         check: Xác định lượt chạy, môi trường và build của kết quả.
       results:
-        sources: [backend_result, ui_result, sheets, csv]
+        sources: [run_results, backend_result, ui_result, sheets, csv]
         check: Có dữ liệu từng case hoặc báo cáo đối soát được. Phân biệt kết quả thiếu với 0.
     optional: [jira_bugs, evidence, test_plan, release_criteria]
     conditional_access:
       sheets: [sheets_read]
       jira_bugs: [jira_read]
-    outputs: [04-results.md]
+    outputs: [04-results.md, 04-results.csv]

@@ -13,6 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 USAGE = runpy.run_path(str(ROOT / "scripts/usage-report.py"))
+RESULTS = runpy.run_path(str(ROOT / "scripts/qc_results.py"))
 POLICY = USAGE["POLICY"]
 # Bước yêu cầu và các hàng nguồn trong bảng tiến độ.
 STEPS = {
@@ -184,7 +185,7 @@ def backend_contract(a, folder, config, out):
                 "mcp", "permissions", "dry_run", "writes", "verification", "cleanup"}
     if not required <= fields.keys() or any(fields.get(key, "").strip().lower() in
                                        {"", "todo", "tbd", "unknown", "n/a"} for key in required):
-        out["missing"].append("Runbook backend thiếu thông tin bắt buộc. Xem mẫu backend-runbook.")
+        out["missing"].append("Runbook backend thiếu thông tin bắt buộc. Xem skills/execute-testcases/references/runbook-format.md.")
         return
     if fields["ticket"] != a.ticket or not a.environment or fields["environment"] != a.environment:
         out["missing"].append("Ticket hoặc môi trường không khớp hợp đồng backend.")
@@ -283,6 +284,19 @@ def resolve_inputs(a, folder, out):
     if local(folder, index):
         out["context_files"].append(index)
         sources = json.loads((folder / index).read_text())["sources"]
+    own = f"runs/{a.run_id}/results.csv"
+    if a.run_id and local(folder, own) and not any(r.get("run_id") == a.run_id for s in sources for r in s.get("records", [])):
+        # Mẫu kết quả chung trong workspace dùng được ngay, không cần gõ lại từng case để đăng ký nguồn.
+        try:
+            rows = list(RESULTS["latest"](RESULTS["read_rows"](folder / own, RESULTS["FIELDS"])).values())
+        except ValueError as exc:
+            rows = []
+            missing.append(str(exc))
+        if a.mode == "retest" and any(r["branch"] != a.step for r in rows):
+            missing.append(f"Run {a.run_id} thuộc nhánh {rows[0]['branch']}, không retest ở bước {a.step}")
+        sources.append(dict(id=f"run:{a.run_id}", kind="local", role="execution", status="registered", path=own,
+                            sha256=hashlib.sha256((folder / own).read_bytes()).hexdigest(),
+                            records=[{k: r[k] for k in ("case_id", "role", "variant", "run_id", "status", "priority", "build")} for r in rows]))
     for key in set(a.source) - {s["id"] for s in sources}:
         missing.append(f"Không tìm thấy nguồn {key}")
     aliases = {"test_cases": "cases", "execution": "results", "backend_result": "results",

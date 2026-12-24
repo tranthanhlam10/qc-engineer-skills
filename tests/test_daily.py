@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -49,9 +50,18 @@ class Daily(unittest.TestCase):
         self.assertCountEqual(found,[("5a","WAIT"),("5b","READY"),("Q1","CHECK"),("Q3","WAIT")])
         self.assertTrue(any(r["ticket"]=="QA-3" for r in data["items"]))
 
+    def test_dash_means_no_due_date(self):
+        hand=self.create("QA-1")/"HANDOFF.md"
+        hand.write_text(hand.read_text().replace("Mỗi nhánh", "| 5b | READY | P1 | Antigravity | | — | | Verify |\n\nMỗi nhánh",1))
+        data=json.loads(self.cli("python3","scripts/today.py","--json"))
+        self.assertEqual((data["warnings"],data["items"][0]["due"]),([],""))
+
     def test_profiles(self):
         folder=self.create("QA-1","--profile","lite","--branch","5b")
         self.assertFalse((folder/"01-test-plan.md").exists())
+        for path in (folder,self.create("QA-3","--profile","lite","--branch","5a")):  # link Kết quả trong HANDOFF mở được ngay
+            links=re.findall(r"\[Kết quả\]\((.+?)\)",(path/"HANDOFF.md").read_text())
+            self.assertEqual([(path/n).is_file() for n in links],[True])
         lite=self.route("QA-1","--mode","full")
         self.assertEqual((lite["step"],lite["status"]),("5b","BLOCKED"))
         self.assertEqual(self.route("QA-1","--mode","resume","--complexity","high")["status"],"NEED_CONFIRM")

@@ -21,6 +21,8 @@ def collect(work):
         hand = folder / "HANDOFF.md"
 
         def add(state, task, step="", agent="", owner="", priority="", due="", updated="", source=hand):
+            if due in ("—", "–", "-"):  # ô hạn để trống
+                due = ""
             if due:
                 try:
                     due = date.fromisoformat(due).isoformat()

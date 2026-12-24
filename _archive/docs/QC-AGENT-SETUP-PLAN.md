@@ -1,3 +1,5 @@
+> **Bản lưu ngày 24/12/2026, không còn cập nhật.** Nội dung hiện hành ở `docs/ARCHITECTURE.md`. Link bên dưới theo cấu trúc cũ.
+
 # Kế hoạch setup và vận hành QC Agents
 
 [D1 và D2 đã triển khai](docs/qc-daily-workflow.md) · Xem bảng đầu ngày bằng `python3 scripts/today.py`. Chọn Lite, Standard hoặc Full khi tạo ticket. D3–D7 còn trong kế hoạch.

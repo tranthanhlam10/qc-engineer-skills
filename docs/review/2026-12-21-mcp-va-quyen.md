@@ -1,6 +1,6 @@
 # Kiểm kê MCP, plugin và quyền cho bộ QC
 
-Ngày đối chiếu 21/12/2026. [Danh sách server](../mcp/servers.redacted.json) chỉ ghi tên và trạng thái bật, không chứa token hoặc mật khẩu.
+Ngày đối chiếu 21/12/2026. [Danh sách server](../../mcp/servers.redacted.json) chỉ ghi tên và trạng thái bật, không chứa token hoặc mật khẩu.
 
 ## Đã đồng bộ trên máy
 

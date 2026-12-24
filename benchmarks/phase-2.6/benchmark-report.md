@@ -1,6 +1,6 @@
 # Đánh giá model · 21/12/2026
 
-**Giữ routing hiện hành và chưa mở Phase 3.** Không có cặp đo vòng 2. Trong hai dòng usage cục bộ, một dòng sai schema, dòng còn lại thiếu model, token và thời lượng. Không suy ra mức tiết kiệm. [Vòng 1](../../benchmark-report.md) chỉ đạt 2/3 mẫu mỗi phương án.
+**Giữ routing hiện hành và chưa mở Phase 3.** Không có cặp đo vòng 2. Trong hai dòng usage cục bộ, một dòng sai schema, dòng còn lại thiếu model, token và thời lượng. Không suy ra mức tiết kiệm. [Vòng 1](../../docs/review/2026-12-16-benchmark-model.md) chỉ đạt 2/3 mẫu mỗi phương án.
 
 ## 6.17 · Bộ mẫu v1
 

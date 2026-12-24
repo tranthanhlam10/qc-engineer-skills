@@ -1,3 +1,5 @@
+> **Bản lưu ngày 24/12/2026, không còn cập nhật.** Nội dung hiện hành ở `docs/ARCHITECTURE.md`. Link bên dưới theo cấu trúc cũ.
+
 # Cẩm nang cấu hình agent, plugin và MCP
 
 [Quay lại quy trình QC](../README.md) · [1. Đồng bộ skill](#sync) · [2. Server](#servers) · [3. Tài khoản](#access) · [4. Xử lý lỗi](#check) · [5. Phiên bản cũ](#history)

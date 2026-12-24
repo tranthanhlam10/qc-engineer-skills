@@ -1,6 +1,6 @@
 # Chọn agent và model cho công việc QC
 
-Áp dụng cho từng phần việc có thể kiểm chứng riêng. Người dùng chọn và khởi chạy agent. Quy tắc này chỉ đưa ra đề xuất. Tuân thủ [AGENTS.md](../AGENTS.md) và [kế hoạch, mục 10–11](../QC-AGENT-SETUP-PLAN.md).
+Áp dụng cho từng phần việc có thể kiểm chứng riêng. Người dùng chọn và khởi chạy agent. Quy tắc này chỉ đưa ra đề xuất. Tuân thủ [AGENTS.md](../AGENTS.md) và [chính sách quota](../config/quota-policy.yaml). Model cụ thể cho từng bước nằm ở [bảng phân công](model-matrix.md).
 
 ## 1. Kiểm tra điều kiện trước khi xét model
 
@@ -31,10 +31,10 @@ L0 chỉ bao gồm phần script độc lập. Ghi token riêng nếu LLM đọc
 ## 3. Chọn trong số ứng viên đủ điều kiện
 
 1. Áp dụng phân công của người dùng và yêu cầu review độc lập. Chỉ dùng Claude Code cho test plan và chiến lược ở bước 2. Antigravity có thể dùng model Claude ở mọi bước được giao. Ưu tiên Gemini trên Antigravity cho yêu cầu, TC, review độc lập, UI và báo cáo. Codex phụ trách dữ liệu, backend và bug. Với review chéo, ưu tiên phiên độc lập với người viết.
-2. Dùng cấp thấp nhất đạt tiêu chí cho loại việc đó theo benchmark 6.10. Đối chiếu ID, mức suy luận hỗ trợ và quyền chạy thực tế. Khi chưa có bằng chứng, đề xuất cấp mục tiêu, giữ `model_id: null` và ghi điều cần xác minh trong `missing`. Không gán cấp theo tên model. Chỉ chọn dự phòng đã qua cùng điều kiện.
-3. Ưu tiên phiên có đúng phiên bản nguồn. Xét quota **đã dùng** theo cửa sổ hạn chế nhất, rồi so chi phí đọc lại và bàn giao. Nếu ngang nhau, dùng phân vai mặc định. Kiểm tra quota dùng chung trước khi đổi. Không giảm cấp công việc rủi ro cao.
+2. Dùng cấp thấp nhất đạt tiêu chí cho loại việc đó theo [benchmark](../docs/review/2026-12-16-benchmark-model.md). Đối chiếu ID, mức suy luận hỗ trợ và quyền chạy thực tế. Khi chưa có bằng chứng, đề xuất cấp mục tiêu, giữ `model_id: null` và ghi điều cần xác minh trong `missing`. Không gán cấp theo tên model. Chỉ chọn dự phòng đã qua cùng điều kiện.
+3. Mở phiên mới cho mỗi bước bằng `scripts/brief.py`. Chỉ dùng tiếp phiên cũ khi cùng ticket, cùng bước và vừa làm xong. Xét quota **đã dùng** theo cửa sổ hạn chế nhất, rồi so chi phí đọc lại và bàn giao. Nếu ngang nhau, dùng phân vai mặc định. Kiểm tra quota dùng chung trước khi đổi. Không giảm cấp công việc rủi ro cao.
 
-| Quota đã dùng | Cách xử lý theo mục 10 |
+| Quota đã dùng | Cách xử lý |
 |---|---|
 | Dưới 50% | Ưu tiên chuyên môn và context phù hợp. |
 | 50% đến dưới 75% | Tách thêm phần kiểm được bằng L0 hoặc L1. |
@@ -51,11 +51,11 @@ Thêm vào nhật ký HANDOFF theo mẫu hiện hành. Ghi riêng đề xuất v
 
 ## 5. Nghiệm thu offline ngày 16/12/2026
 
-Đây là kiểm tra thủ công quy tắc, chưa chạy bộ điều phối 6.9 hoặc benchmark model.
+Đây là kiểm tra thủ công quy tắc, chưa chạy router hoặc benchmark model.
 
 | Tình huống và nguồn | Quyết định đã đối chiếu |
 |---|---|
 | Kiểm ID trong [findings của 9513](../work/YNMPECA-9513/review-01/02-findings.csv) | L0. Đọc bằng Python CSV với UTF-8 BOM, 2 dòng, F1 và F2, không rỗng, không trùng. Chỉ kết luận về ID. |
-| Mô phỏng từ mục 6.10, 08-F01 Mobile Price. Khi review L2, bản gộp bỏ assertion phân biệt xử lý lại với thoát sớm khi DONE. | L3 vì có thể chấm sai luồng chính. Chuyển riêng hai nhánh, assertion trước và sau gộp cùng nguồn điều kiện DONE. Đề xuất Codex review độc lập nếu không phải người viết. Giữ model_id null chờ benchmark. Nếu chưa có quy tắc DONE, hỏi BA và dừng kết luận. |
+| Mô phỏng từ mẫu benchmark 08-F01 Mobile Price. Khi review L2, bản gộp bỏ assertion phân biệt xử lý lại với thoát sớm khi DONE. | L3 vì có thể chấm sai luồng chính. Chuyển riêng hai nhánh, assertion trước và sau gộp cùng nguồn điều kiện DONE. Đề xuất Codex review độc lập nếu không phải người viết. Giữ model_id null chờ benchmark. Nếu chưa có quy tắc DONE, hỏi BA và dừng kết luận. |
 | [9513 bước 5b](../work/YNMPECA-9513/HANDOFF.md) chỉ có kết quả offline | `BLOCKED`. Thiếu build testing/staging và hai tài khoản vai trò. Chờ người dùng cung cấp, chưa chọn model, không chạy lại hoặc ghi PASS/FAIL. Vẫn kiểm được CSV. |
 | Mô phỏng tạo bug bị timeout | Giữ bản nháp, tra cứu issue qua Jira MCP trước khi thử lại. Nếu chưa xác định được kết quả, giữ `BLOCKED` kể cả khi agent dự phòng còn quota. |

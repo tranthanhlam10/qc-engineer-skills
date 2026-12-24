@@ -20,8 +20,10 @@ Mỗi nhánh một dòng. Dùng READY, WAIT, RETEST, CHECK hoặc DONE. P0 cho b
 
 | Bước | Agent | Trạng thái | Đầu ra |
 |---|---|---|---|
-| <STEP>. Verify | <AGENT> | ⬜ | [Kết quả](HANDOFF.md) |
+| <STEP>. Verify | <AGENT> | ⬜ | [Kết quả](<RESULT>) |
+
+Ghi kết quả bằng `scripts/record-results.py`, bảng tự hiện trong file Kết quả.
 
 ## Nhật ký
 
-Ghi một dòng mỗi lượt gồm thời điểm, agent, run, môi trường/build, role, case, expected, actual, trạng thái, evidence và việc tiếp theo.
+Ghi một dòng mỗi lượt gồm thời điểm, agent, dòng cho HANDOFF do script in ra và việc tiếp theo. Expected, actual và bằng chứng đã nằm trong file kết quả.

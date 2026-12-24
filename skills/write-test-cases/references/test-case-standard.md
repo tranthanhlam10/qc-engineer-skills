@@ -15,7 +15,7 @@
 - **PRE-CONDITION:** 1–3 câu về màn hình, quyền/trạng thái và dữ liệu cần có. Không lặp môi trường chung.
 - **TEST STEPS:** thường 3–5 bước đánh số, mỗi bước một hành động có tên nút/field rõ ràng; không chứa expected.
 - **TEST DATA:** ưu tiên `Field = Value; Field = Value`. Chỉ dùng bảng/JSON khi nhiều biến thể hoặc chính payload là đối tượng test.
-- **EXPECTED RESULT:** thường 2–4 assertion quan sát được; không kể lại steps và không dùng câu mơ hồ như “thành công”.
+- **EXPECTED RESULT:** thường 2–4 assertion quan sát được, mỗi assertion một dòng hoặc ngăn bằng dấu `;` để script đếm được số ý phải kiểm; không kể lại steps và không dùng câu mơ hồ như “thành công”.
 
 ## Giữ bộ case gọn
 

@@ -1,8 +1,5 @@
 # Kết quả BACKEND
 
-Trạng thái theo skill gồm PASS, FAIL, BLOCKED, NOT RUN. Ghi rõ job, chặng đã chạy và căn cứ BA hoặc Dev. Nếu chưa chốt expected nghiệp vụ, ghi riêng phần chưa xác nhận.
+Chưa có kết quả. Bảng tự hiện ở đây sau khi ghi bằng `scripts/record-results.py` (agent tự chạy) hoặc `scripts/import-results.py` (bộ test tự động).
 
-| TC ID | Biến thể và TD ID | Build, môi trường | Run ID và thời điểm | Expected | Actual | Trạng thái | Bằng chứng hoặc lý do |
-|---|---|---|---|---|---|---|---|
-
-Thêm dòng mới khi chạy lại. Lưu [bằng chứng](evidence/) theo TC và run ID.
+## Ghi chú

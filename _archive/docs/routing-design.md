@@ -1,3 +1,5 @@
+> **Bản lưu ngày 24/12/2026, không còn cập nhật.** Nội dung hiện hành ở `docs/ARCHITECTURE.md`. Link bên dưới theo cấu trúc cũ.
+
 # Thiết kế điều phối QC Agents
 
 [Hướng dẫn setup](../QC-AGENT-SETUP-PLAN.md) · [Tiến độ và tiêu chí nghiệm thu](../STATUS.md)

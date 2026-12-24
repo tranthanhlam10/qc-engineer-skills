@@ -67,5 +67,5 @@ Sao chép khung dưới đây cho mỗi lượt. Giữ nguyên các mục trư�
 ## Kiểm tra trước khi bàn giao
 
 - Cập nhật hàng tiến độ và agent thực tế sau mỗi lượt. Ghi phiên bản, đường dẫn đầu ra, người xử lý và điều kiện tiếp tục. Ưu tiên workspace ticket. Với artefact ngoài repo, ghi đường dẫn tuyệt đối và kiểm tra phiên nhận đọc được.
-- Ưu tiên phiên đang có context đúng phiên bản và đủ quyền. Review chéo dùng phiên độc lập, lưu người viết và người review. Đọc AC và bản cần review trước nhận xét cũ.
+- Mỗi bước dùng một phiên mới, mở bằng đầu ra của `python3 scripts/brief.py <TICKET> --step <BƯỚC>`. Chỉ dùng tiếp phiên cũ khi vẫn đúng ticket, đúng bước và vừa làm xong. Cần đổi model thì mở phiên mới. Review chéo dùng phiên độc lập, lưu người viết và người review. Đọc AC và bản cần review trước nhận xét cũ.
 - Ghi tham chiếu preview, thời điểm và phạm vi người dùng xác nhận trước mỗi lần ghi ngoài. Sau ghi, lưu kết quả đọc lại. Khi bằng chứng cũ thiếu, ghi chưa xác minh.

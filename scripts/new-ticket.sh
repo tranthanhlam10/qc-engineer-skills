@@ -42,7 +42,9 @@ try:
         draft = Path(tmp) / ticket
         if args.profile == "lite":
             draft.mkdir()
-            handoff = (source.parent/"lite.md").read_text().replace("<STEP>", args.branch)
+            result = "04-results-backend.md" if args.branch == "5a" else "04-results-ui.md"
+            shutil.copy(source / result, draft)
+            handoff = (source.parent/"lite.md").read_text().replace("<STEP>", args.branch).replace("<RESULT>", result)
             handoff = handoff.replace("<AGENT>", "Codex" if args.branch == "5a" else "Antigravity")
         else:
             shutil.copytree(source, draft, ignore=shutil.ignore_patterns(".DS_Store", "__pycache__"))

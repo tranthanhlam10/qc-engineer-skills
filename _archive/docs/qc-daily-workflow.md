@@ -1,6 +1,8 @@
+> **Bản lưu ngày 24/12/2026, không còn cập nhật.** Nội dung hiện hành ở `docs/ROADMAP.md`. Link bên dưới theo cấu trúc cũ.
+
 # Đề xuất cải tiến công việc QC hằng ngày
 
-D1 và D2 đã triển khai cục bộ ngày 21/12/2026. D3–D7 là đề xuất. Giữ mã 6.18–6.19 cho benchmark và quyết định routing.
+D1 và D2 đã triển khai cục bộ ngày 21/12/2026, D4 ngày 24/12/2026. D3, D5, D6 và D7 là đề xuất. Giữ mã 6.18–6.19 cho benchmark và quyết định routing.
 
 ## Dùng ngay
 
@@ -70,6 +72,8 @@ Thử với công cụ giả lập. Đọc được phép, ghi thiếu xác nh�
 ## Đợt 2 · Từ retest tới release
 
 ### D4 · Nối kết quả và bằng chứng
+
+Đã triển khai cục bộ, xem [cách dùng](RUN-WORKFLOW.md#ket-qua). Phần dưới là thiết kế ban đầu.
 
 Chuẩn hóa đầu ra dùng chung cho Lite, 5a, 5b, retest và report. Ghi case ID, role, variant, nhánh, run gốc, run mới, build, phiên bản expected, thời điểm và evidence. Giữ từng nhánh để điều tra. Chỉ tính một lần mỗi case/role/variant trong báo cáo chung và yêu cầu đủ các nhánh bắt buộc trước khi PASS.
 

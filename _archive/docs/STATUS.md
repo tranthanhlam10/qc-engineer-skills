@@ -1,8 +1,10 @@
+> **Bản lưu ngày 24/12/2026, không còn cập nhật.** Nội dung hiện hành ở `docs/ROADMAP.md`. Link bên dưới theo cấu trúc cũ.
+
 # QC Agents · Trạng thái pipeline và định hướng tiếp theo
 
-Cập nhật 21/12/2026 · [Cẩm nang QC](README.md) · [Cách chạy](docs/RUN-WORKFLOW.md) · [Cấu hình MCP](mcp/README.md)
+Cập nhật 24/12/2026 · [Cẩm nang QC](README.md) · [Cách chạy](docs/RUN-WORKFLOW.md) · [Cấu hình MCP](mcp/README.md)
 
-**Pipeline đang dùng được theo từng bước.** Agent đọc HANDOFF và router đề xuất cách xử lý. Bạn quyết định khi nào chuyển phiên. D1 và D2 đã triển khai. Ưu tiên tiếp theo là D3 để kiểm soát thao tác ghi và D7 để có số liệu chọn model.
+**Pipeline đang dùng được theo từng bước.** Agent đọc HANDOFF và router đề xuất cách xử lý. Bạn quyết định khi nào chuyển phiên. D1, D2 và D4 đã triển khai. D7 đã có script phần đầu. Ưu tiên tiếp theo là D3 để kiểm soát thao tác ghi và nghiệm thu D4 trên ticket thật. Xem [định hướng theo sáu tiêu chí](docs/next-steps-2026-12-24.md).
 
 [1. Tiến độ](#progress) · [2. Việc tiếp theo](#next) · [3. Đo model và mở Phase 3](#decision) · [4. Hướng phát triển skill](#skills) · [5. Bằng chứng](#evidence)
 
@@ -17,6 +19,7 @@ Cập nhật 21/12/2026 · [Cẩm nang QC](README.md) · [Cách chạy](docs/RUN
 | 2.8 · Bàn giao | Đã nghiệm thu | Phiên mới tiếp nhận CHSOLD-35 và lập báo cáo. Kết luận này chỉ xác nhận việc bàn giao. |
 | 2.7 · Chạy từng bước | Đã triển khai 6.11–6.16 | Có tiếp nhận nguồn, chọn bước, report và retest. Còn nghiệm thu retest thật và hội thoại trên cả ba CLI. |
 | QC hằng ngày · D1–D2 | Đã kiểm cục bộ | Bảng đầu ngày đọc hai ticket. Lite, Standard và Full đã thử trên workspace tạm. |
+| Kết quả chung · D4 | Đã kiểm cục bộ | Backend, UI và retest ghi chung một mẫu, báo cáo lấy thẳng từ đó. PASS thiếu bằng chứng bị từ chối. Chưa dùng trong phiên agent thật. |
 | 2.6 · Hiệu chỉnh model | Xong 6.17 | Đã chốt năm mẫu. 6.18 chờ dữ liệu và 6.19 chờ kết quả so sánh. |
 | 3–4 · Tự động điều phối và giao diện | Chưa mở | Xem điều kiện quyết định ở mục 3. |
 
@@ -25,13 +28,13 @@ Cập nhật 21/12/2026 · [Cẩm nang QC](README.md) · [Cách chạy](docs/RUN
 <a id="next"></a>
 ## 2. Việc tiếp theo và tiêu chí nghiệm thu
 
-Thứ tự đề xuất theo nhu cầu QC hằng ngày. D3 và D7 có thể làm song song. Trong khi thu số liệu, tiếp tục D4–D6. Xem [thiết kế chi tiết từng hạng mục](docs/qc-daily-workflow.md).
+Thứ tự đề xuất theo nhu cầu QC hằng ngày. D3 và D7 có thể làm song song. Trong khi thu số liệu, nghiệm thu D4 và tiếp tục D5, D6. Xem [thiết kế chi tiết từng hạng mục](docs/qc-daily-workflow.md).
 
 | Thứ tự | Việc cần làm | Khi nào đánh dấu đạt |
 |---|---|---|
 | 1A · D3 | Kiểm soát ghi Jira, Sheets, DB và Airflow trên từng agent | Thử bằng công cụ giả lập. Đọc được phép, ghi thiếu xác nhận bị chặn, đổi phạm vi phải duyệt lại, timeout phải kiểm tra trước khi thử lại. Ghi rõ client nào còn thiếu cơ chế chặn. |
-| 1B · D7 | Gắn số đo từng phiên với ticket, task và run | Đối chiếu với số CLI thực, kiểm tra hai ticket xen kẽ, retry, cache, số 0 và null. Nhập lại không cộng trùng. Báo tỷ lệ thiếu theo agent. |
-| 2 · D4 | Nối kết quả backend, UI, retest và báo cáo | Truy ngược được case, role, biến thể, build, expected và evidence. Retest 5/5 trong bộ 100 case không làm báo cáo kết luận cả 100 PASS. |
+| 1B · D7 | Gắn số đo từng phiên với ticket, task và run. Đã có [session-usage.py](scripts/session-usage.py) đo theo phiên, chưa tách theo task và run | Đối chiếu với số CLI thực, kiểm tra hai ticket xen kẽ, retry, cache, số 0 và null. Nhập lại không cộng trùng. Báo tỷ lệ thiếu theo agent. |
+| 2 · D4 | Nghiệm thu [mẫu kết quả chung](docs/RUN-WORKFLOW.md#ket-qua) trên một ticket thật. Phần script đã xong gồm [ghi kết quả](scripts/record-results.py), [nhập tự động](scripts/import-results.py), retest và báo cáo | Agent tự ghi được cả 5a và 5b mà không gõ tay bảng nào. Mở ngẫu nhiên năm case PASS, bằng chứng khớp với actual. |
 | 3 · D5 | Smoke sau deploy và chọn regression | Có checklist theo sản phẩm, danh sách TC cần chạy, lý do bỏ qua và rủi ro còn lại. Thử một thay đổi UI nhỏ và một thay đổi nhiều module. |
 | 4 · D6 | Tái sử dụng rule nghiệp vụ và cải thiện review | Rule có nguồn, phiên bản và người xác nhận. Thử review khác model, ghi lỗi phát hiện thêm, nhận xét sai và thời gian sửa. Đưa lỗi bỏ sót vào mẫu hồi quy. |
 
@@ -45,7 +48,7 @@ Thứ tự đề xuất theo nhu cầu QC hằng ngày. D3 và D7 có thể làm
 <a id="decision"></a>
 ## 3. Khi nào đổi model và mở Phase 3?
 
-Hai file usage hiện có tổng cộng hai dòng. Một dòng sai schema. Dòng hợp lệ thiếu model thực tế, token vào, token ra và thời lượng. Vì vậy chưa có lượt đủ dữ liệu để so sánh. Mốc 1–2 tuần tính từ khi bắt đầu có số đo hợp lệ theo [quy ước usage](rules/usage.md).
+Hai file usage hiện có bảy dòng, không dòng nào có token hoặc thời lượng. Token theo phiên đã xem được bằng `session-usage.py` nhưng chưa tách theo bước và lượt chạy, nên chưa đủ dữ liệu để so sánh model. Mốc 1–2 tuần tính từ khi bắt đầu có số đo hợp lệ theo [quy ước usage](rules/usage.md).
 
 - [x] **6.17** · Khóa [năm mẫu và đáp án](benchmarks/phase-2.6/rubric.md), bổ sung tiêu chí voucher và variation cho 9508. Cần chạy lại để biết kết quả.
 - [ ] **6.18** · Đo lặp cùng đầu vào, quyền và điều kiện CLI. Ghi model, effort, lỗi trọng yếu, thời gian và token đến khi đạt, tính cả lượt sửa. Xem [quy trình vòng 2](benchmarks/phase-2.6/benchmark-report.md).
@@ -70,7 +73,9 @@ Trong [10 đề xuất ban đầu](QC-SKILLS-ROADMAP.md), đã có review yêu c
 <a id="evidence"></a>
 ## 5. Bằng chứng và lịch sử triển khai
 
-Kiểm tra lại ngày 21/12/2026 đạt **31/31 test repo** và **36/36 liên kết skill**. Xem [kiểm kê MCP](docs/QC-MCP-ACCESS-AUDIT.md), [benchmark vòng 1](benchmark-report.md) và [thiết kế từng bước](docs/routing-design.md).
+Kiểm tra lại ngày 24/12/2026 đạt **53/53 test repo** và **36/36 liên kết skill**. Xem [kiểm kê MCP](docs/QC-MCP-ACCESS-AUDIT.md), [benchmark vòng 1](benchmark-report.md) và [thiết kế từng bước](docs/routing-design.md).
+
+Mẫu kết quả chung đã thử lại trên số liệu cũ của SHDIY-9680. Với các case đã chạy, số PASS, FAIL và BLOCKED khớp bảng tổng hợp tay ở cả R1 và sau R2. 27 case bị chặn trước khi chạy không có dòng kết quả nên báo cáo tính là thiếu, từ nay các case này cũng cần ghi BLOCKED. Báo cáo chỉ ra TC-BS-008, 020 và 041 dùng chính file báo cáo làm bằng chứng. Trong 42 TC có 30 case gồm từ hai ý trở lên, gồm cả năm case từng PASS giả.
 
 CHSOLD-35 đã có bảng tiến độ 9 bước và báo cáo bàn giao. Trước khi sửa, log cũ gây ValueError. Router hiện cảnh báo schema và chặn 5a nếu thiếu runbook. Nhật ký có ghi cập nhật Sheet nhưng chưa có bằng chứng xác nhận trong HANDOFF. Chưa đủ căn cứ kết luận về xác nhận trong chat hay tính độc lập của lượt review.
 

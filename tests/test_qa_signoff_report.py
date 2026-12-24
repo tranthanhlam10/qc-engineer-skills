@@ -39,10 +39,11 @@ class SignoffReport(unittest.TestCase):
             {"case_id": "B", "role": "user", "variant": ""},
             {"case_id": "C", "role": "", "variant": ""},
         ])
-        results = self.csv("results.csv", ["case_id", "role", "variant", "run_id", "status", "executed_at"], [
+        (self.root / "a.png").write_bytes(b"png")
+        results = self.csv("results.csv", ["case_id", "role", "variant", "run_id", "status", "executed_at", "evidence"], [
             {"case_id": "A", "role": "user", "variant": "v1", "run_id": "R1", "status": "FAIL"},
             {"case_id": "A", "role": "user", "variant": "v1", "run_id": "R2", "status": "FAIL", "executed_at": "2026-12-18T09:00:00+07:00"},
-            {"case_id": "A", "role": "user", "variant": "v1", "run_id": "R2", "status": "PASS", "executed_at": "2026-12-18T10:00:00+07:00"},
+            {"case_id": "A", "role": "user", "variant": "v1", "run_id": "R2", "status": "PASS", "executed_at": "2026-12-18T10:00:00+07:00", "evidence": "a.png"},
             {"case_id": "A", "role": "admin", "variant": "v1", "run_id": "R2", "status": "BLOCKED"},
             {"case_id": "B", "role": "user", "variant": "", "run_id": "R2", "status": "BUG"},
         ])
@@ -55,6 +56,20 @@ class SignoffReport(unittest.TestCase):
         mapped = self.report(scope, results, bug_means_fail=True)
         self.assertIn("| FAIL | 1 |", mapped)
         self.assertIn("| Pass rate = PASS / (PASS + FAIL) | 50.0% |", mapped)
+
+    def test_pass_needs_real_evidence(self):
+        (self.root / "empty.png").touch()
+        (self.root / "ok.png").write_bytes(b"png")
+        cases = {"A": "ok.png", "B": "", "C": "da xem tren man hinh", "D": "empty.png", "E": "https://drive.example/shot"}
+        results = self.csv("results.csv", ["case_id", "run_id", "status", "evidence"], [
+            *({"case_id": k, "run_id": "R2", "status": "PASS", "evidence": v} for k, v in cases.items()),
+            {"case_id": "F", "run_id": "R2", "status": "FAIL", "evidence": ""}])
+        text = self.report(None, results)
+        self.assertIn("| PASS | 2 |", text)
+        self.assertIn("| CHƯA KẾT LUẬN | 3 |", text)
+        self.assertIn("| FAIL | 1 |", text)  # thiếu bằng chứng không được làm mất một FAIL
+        self.assertIn("FAIL chưa có bằng chứng gốc: F.", text)
+        self.assertIn("PASS chỉ có link bằng chứng, mở kiểm trước khi chốt: E.", text)
 
     def test_zero_denominator_and_unknown_scope(self):
         scope = self.csv("empty.csv", ["case_id", "role", "variant"], [])

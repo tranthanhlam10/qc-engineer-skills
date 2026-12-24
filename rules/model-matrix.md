@@ -1,6 +1,6 @@
 # Chọn agent và model khi bàn giao QC
 
-Đề xuất thử nghiệm ngày 21/12/2026. Phân vai theo [routing](../config/skill-routing.yaml). Model cụ thể là ứng viên để đo ở 6.18. Router chỉ đề xuất ID đã xác minh đúng cấp. Chưa có số đo chứng minh mức tiết kiệm.
+Đề xuất thử nghiệm ngày 21/12/2026. Phân vai theo [routing](../config/skill-routing.yaml). Model cụ thể là ứng viên để đo ở [Roadmap, mục 4.4](../docs/ROADMAP.md#model). Router chỉ đề xuất ID đã xác minh đúng cấp. Chưa có số đo chứng minh mức tiết kiệm.
 
 ## Bảng phân công
 
@@ -25,7 +25,8 @@ Nhập ticket và chọn bước dùng script trước, AG Neon Low khi cần ma
 1. Dùng script cho phép tính, lọc, kiểm schema và loại trùng. Chỉ gửi phần sai lệch, AC liên quan và đường dẫn bằng chứng. Nếu có rủi ro trọng yếu, dùng High ngay cho phần đó.
 2. Nếu thiếu dữ liệu, quyền, build hoặc quyết định nghiệp vụ, ghi blocker. Nếu đủ dữ liệu nhưng còn bỏ sót assertion sau một lượt đối chiếu, chuyển riêng phần đó sang High. Trên AG nếu Neon không khả dụng, thử Sonnet cùng mức. Nếu Claude trên AG không khả dụng, dùng Neon High cho phần rủi ro khi đủ năng lực. Dừng nếu không có bằng chứng mới.
 3. Theo [quota đã dùng](../config/quota-policy.yaml), dưới 50% giữ agent, 50–<75% tách phần đơn giản, 75–<90% cân nhắc chuyển nếu tiết kiệm hơn đọc lại, 90–<100% chuyển việc thường và giữ hạn mức cho phần quan trọng, 100% chuyển hoặc chờ reset. Chưa có số đo thì không đoán. Kiểm tra quota có dùng chung trước khi đổi. Chỉ chọn dự phòng đủ quyền, công cụ và cấp model. Không tự mở Claude Code ngoài bước 2.
-4. Khi bàn giao, ghi phiên bản nguồn, ID đã xử lý, phần còn lại, lý do đổi và link evidence vào HANDOFF. Ghi token, thời gian và lượt sửa theo [usage](../rules/usage.md). So sánh tổng chi phí đến khi đạt trên cùng mẫu.
+4. Khi bàn giao, ghi phiên bản nguồn, ID đã xử lý, phần còn lại, lý do đổi và link evidence vào HANDOFF. Ghi token, thời gian và lượt sửa theo [usage](usage.md). So sánh tổng chi phí đến khi đạt trên cùng mẫu.
+5. Chọn model lúc mở phiên, `scripts/brief.py` in sẵn gợi ý theo bảng trên. Đổi model giữa phiên thường làm mất cache nên phải đọc lại cả phiên. Khi cần đổi, làm xong phần đang dở, cập nhật HANDOFF rồi mở phiên mới.
 
 ## ID để chọn trong CLI
 

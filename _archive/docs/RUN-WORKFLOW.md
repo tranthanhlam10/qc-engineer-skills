@@ -1,3 +1,5 @@
+> **Bản lưu ngày 24/12/2026, không còn cập nhật.** Nội dung hiện hành ở `README.md và docs/ARCHITECTURE.md`. Link bên dưới theo cấu trúc cũ.
+
 # Cách chạy QC workflow hằng ngày
 
 Chạy các lệnh trong thư mục `~/Auto-project/qc-engineer-skills`. Thay `QA-101`, build, môi trường và nguồn dữ liệu bằng thông tin của ticket thật. Các lệnh `new-ticket.sh`, `today.py` và `route-task.py` làm việc với file trên máy. Router đưa ra đề xuất và điều kiện còn thiếu. Giao việc cho agent qua chat để thực hiện bước QC.
@@ -29,7 +31,7 @@ Với Lite, chọn `--branch 5a` cho backend hoặc `5b` cho UI. Một ticket đ
 
 Chat trong Antigravity hoặc Codex:
 
-> Dùng qc-pipeline theo Lite cho QA-101. Chỉ verify lỗi UI trên staging build B2 bằng tài khoản role User. Expected nằm ở [nguồn], case là [ID]. Kiểm lỗi gốc và một tình huống liên quan. Lưu actual, evidence và việc tiếp theo trong `work/QA-101/HANDOFF.md`. Dừng sau bước 5b.
+> Dùng qc-pipeline theo Lite cho QA-101. Chỉ verify lỗi UI trên staging build B2 bằng tài khoản role User. Expected nằm ở [nguồn], case là [ID]. Kiểm lỗi gốc và một tình huống liên quan. Ghi kết quả kèm bằng chứng, cập nhật việc tiếp theo trong `work/QA-101/HANDOFF.md`. Dừng sau bước 5b.
 
 Nếu cần xem điều kiện và agent đề xuất:
 
@@ -37,7 +39,7 @@ Nếu cần xem điều kiện và agent đề xuất:
 python3 scripts/route-task.py --ticket QA-101 --mode resume --environment staging --build B2 --build-ready --browser antigravity --input cases=TC-01 --input expected=AC-01 --input test_data=existing
 ```
 
-Các giá trị `--build-ready`, `--browser` và `--input` phải phản ánh điều đã kiểm tra trong phiên. Kết quả `BLOCKED` cho biết nguồn hoặc quyền còn thiếu. `NEEDS_VERIFICATION` nghĩa là model cụ thể chưa được xác minh, chưa phải kết quả test. Với backend, dùng nhánh 5a, testing hoặc staging, runbook đúng flow và MCP đã xác minh. Lite ghi một lượt ngắn trong HANDOFF, không cần tạo test plan và bộ TC đầy đủ.
+Các giá trị `--build-ready`, `--browser` và `--input` phải phản ánh điều đã kiểm tra trong phiên. Kết quả `BLOCKED` cho biết nguồn hoặc quyền còn thiếu. `NEEDS_VERIFICATION` nghĩa là model cụ thể chưa được xác minh, chưa phải kết quả test. Với backend, dùng nhánh 5a, testing hoặc staging, runbook đúng flow và MCP đã xác minh. Lite ghi kết quả bằng [lệnh chung](#ket-qua) rồi chép một dòng tổng hợp vào HANDOFF, không cần tạo test plan và bộ TC đầy đủ.
 
 ### Standard, feature thông thường
 
@@ -84,7 +86,61 @@ Trong HANDOFF, ghi đầu ra hiện hành, run/build, case đã xử lý, bằng
 
 Trước thao tác ghi lên Jira, Sheet hoặc DB, xem trước đúng đối tượng và phạm vi rồi làm theo quy tắc trong [AGENTS.md](../AGENTS.md). Sau khi ghi, đọc lại kết quả và dẫn bằng chứng trong HANDOFF.
 
-## 5. Kiểm tra bộ workflow trên máy
+<a id="token"></a>
+## 5. Các lệnh giúp bớt token
+
+Token tốn nhiều nhất ở phiên kéo dài, vì mỗi lượt gọi phải đọc lại cả phiên. Mỗi bước nên là một phiên mới.
+
+| Khi nào | Lệnh | Nhận được |
+|---|---|---|
+| Mở phiên cho một bước | `python3 scripts/brief.py QA-103 --step 5b \| pbcopy` | Câu mở phiên nằm sẵn trong clipboard. Terminal hiện agent và model nên chọn. |
+| Có kết quả test | Xem [mục 6](#ket-qua) | Một file kết quả dùng luôn cho retest và báo cáo |
+| Cuối tuần | `python3 scripts/session-usage.py --days 7` | Phiên tốn nhất, model đã dùng và cảnh báo phiên quá dài |
+
+<a id="ket-qua"></a>
+## 6. Ghi kết quả, retest và báo cáo
+
+Backend, UI và retest ghi chung một mẫu `work/<TICKET>/runs/<RUN>/results.csv`. Mỗi run là một nhánh trên một build. Agent chạy các lệnh dưới, bạn không phải gõ lại bảng nào.
+
+| Việc | Lệnh |
+|---|---|
+| Agent tự chạy case, ghi kết quả | `python3 scripts/record-results.py --ticket QA-103 --run R1-ui --branch 5b --env staging --build B1 --cases work/QA-103/02-test-cases.md` |
+| Nhập từ bộ test tự động (Allure, JUnit XML) | `python3 scripts/import-results.py --ticket QA-103 --run R1-api --branch 5a --env testing --build B1 --cases work/QA-103/02-test-cases.md --input <nguồn>` |
+| Chọn case retest, chạy trong `work/QA-103` | `python3 ../../skills/retest-failed-cases/scripts/retest.py plan --base R1-ui --run R2-ui --branch 5b --build B2` |
+| So kết quả retest, chạy trong `work/QA-103` | `python3 ../../skills/retest-failed-cases/scripts/retest.py compare --run R2-ui` |
+| Lập báo cáo | `python3 skills/generate-qa-signoff-report/scripts/build_report.py --ticket QA-103 --run R1-api --run R1-ui --run R2-ui --build B2 --scope work/QA-103/02-test-cases.md` |
+
+`record-results.py` nhận mỗi case một dòng JSON, ví dụ:
+
+```bash
+python3 scripts/record-results.py --ticket QA-103 --run R1-ui --branch 5b --env staging --build B1 --cases work/QA-103/02-test-cases.md <<'KETQUA'
+{"case_id":"TC-01","status":"PASS","actual":"Danh sách hiện 20 dòng; tổng ghi 1.250","evidence":"runs/R1-ui/evidence/TC-01.png"}
+{"case_id":"TC-02","status":"FAIL","actual":"Bấm Lưu báo lỗi 500","evidence":"runs/R1-ui/evidence/TC-02.png"}
+KETQUA
+```
+
+Case không chạy được vẫn cần một dòng `BLOCKED` kèm lý do, nếu không báo cáo tính là thiếu kết quả. Nhiều case cùng lý do thì gửi chung, ví dụ `{"case_id":["TC-04","TC-05"],"status":"BLOCKED","actual":"Chưa có tài khoản Head"}`.
+
+TC nằm trên Google Sheet thì agent lưu một lần thành `work/QA-103/report-input/test-cases.csv` gồm `case_id,priority,expected`, rồi dùng file đó thay cho `02-test-cases.md` ở `--cases` và `--scope`.
+
+Các luật giúp bớt PASS giả:
+
+| Tình huống | Script làm gì |
+|---|---|
+| PASS hoặc FAIL không có file bằng chứng, file trống, hoặc lấy chính file báo cáo làm bằng chứng | Không ghi, in lý do |
+| Expected có ba ý nhưng actual chỉ trả lời một | Không ghi PASS. Bổ sung ý còn thiếu hoặc ghi `REVIEW` |
+| Actual chung chung như "OK", "đúng" | Không ghi |
+| Bộ test tự động PASS nhưng không có assertion, hoặc ít assertion hơn số ý của expected | Chuyển thành `REVIEW` |
+| Backend FAIL, UI PASS cùng một case | Báo cáo tính là FAIL |
+| Kết quả trên build cũ | Chưa kết luận, trừ khi bạn đồng ý dùng lại bằng `--reuse "B1=lý do"` |
+
+`REVIEW` nghĩa là chưa đủ căn cứ kết luận. Script đếm số ý theo chỗ xuống dòng hoặc dấu `;` trong expected, nên TC cần tách mỗi điều kiểm tra thành một ý. Script chỉ kiểm file bằng chứng có thật, nội dung ảnh hay log vẫn cần người xem. Bằng chứng nằm ngoài ticket được chép vào `runs/<RUN>/evidence/`, trừ file trên 20 MB, video và trace của bộ test tự động.
+
+Với bộ test tự động, chỉ lỗi khớp luật lỗi sản phẩm giữ `FAIL`. Lỗi môi trường, lỗi test và lỗi chưa rõ chuyển thành `REVIEW`. Sửa luật ở [failure-rules.yaml](../config/failure-rules.yaml).
+
+Báo cáo ghi kèm một file `.csv` cùng tên, mỗi dòng nối kết luận của một case với run, build, expected và bằng chứng.
+
+## 7. Kiểm tra bộ workflow trên máy
 
 ```bash
 bash scripts/sync.sh --check
