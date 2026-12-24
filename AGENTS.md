@@ -35,6 +35,8 @@ Mọi kết quả test nằm chung một mẫu `work/<TICKET>/runs/<RUN>/results
 - **Codex** tạo test data, chạy testcase backend và lập bug Jira.
 - **Antigravity** ưu tiên Gemini để rà yêu cầu, viết TC, review ở phiên độc lập, kiểm thử UI và tổng hợp báo cáo.
 
+Khi được giao mở worker Orca, đọc `skills/qc-pipeline/SKILL.md` trong workspace hiện tại. Trước mỗi lần mở phiên kể cả Lite và dự phòng, kiểm tra `orca_candidate` của đúng bước từ router và truyền đủ `--agent --model --effort`. Riêng Codex dùng CLI qua `agent launch --surface terminal` rồi giao việc bằng `worker-start --terminal` theo skill. Thiếu mapping hoặc chưa xác minh thì dừng, không dùng mặc định Orca.
+
 Dùng các skill trong `skills/`. Thực hiện theo phân công cụ thể của người dùng nếu có.
 
 Tài liệu mô tả repo chỉ nằm ở `README.md` và `docs/`. Cập nhật file có sẵn, lần review mới thì thêm vào `docs/review/`. Không tạo tài liệu mới ở gốc repo.

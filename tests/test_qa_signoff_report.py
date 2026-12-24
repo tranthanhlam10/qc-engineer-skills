@@ -25,6 +25,10 @@ class SignoffReport(unittest.TestCase):
             writer.writerows(rows)
         return path
 
+    def results(self, fields, rows):
+        """Nguồn ghi đủ môi trường và build đích, nên mỗi test chỉ kiểm phần của nó."""
+        return self.csv("results.csv", [*fields, "environment", "build"], [dict(r, environment="testing", build="b2") for r in rows])
+
     def report(self, scope, results, run="R2", **kwargs):
         args = SimpleNamespace(ticket="QA-1", scope=scope, results=results, run=run,
                                environment="testing", build="b2", bugs=None,
@@ -40,7 +44,7 @@ class SignoffReport(unittest.TestCase):
             {"case_id": "C", "role": "", "variant": ""},
         ])
         (self.root / "a.png").write_bytes(b"png")
-        results = self.csv("results.csv", ["case_id", "role", "variant", "run_id", "status", "executed_at", "evidence"], [
+        results = self.results(["case_id", "role", "variant", "run_id", "status", "executed_at", "evidence"], [
             {"case_id": "A", "role": "user", "variant": "v1", "run_id": "R1", "status": "FAIL"},
             {"case_id": "A", "role": "user", "variant": "v1", "run_id": "R2", "status": "FAIL", "executed_at": "2026-12-18T09:00:00+07:00"},
             {"case_id": "A", "role": "user", "variant": "v1", "run_id": "R2", "status": "PASS", "executed_at": "2026-12-18T10:00:00+07:00", "evidence": "a.png"},
@@ -61,7 +65,7 @@ class SignoffReport(unittest.TestCase):
         (self.root / "empty.png").touch()
         (self.root / "ok.png").write_bytes(b"png")
         cases = {"A": "ok.png", "B": "", "C": "da xem tren man hinh", "D": "empty.png", "E": "https://drive.example/shot"}
-        results = self.csv("results.csv", ["case_id", "run_id", "status", "evidence"], [
+        results = self.results(["case_id", "run_id", "status", "evidence"], [
             *({"case_id": k, "run_id": "R2", "status": "PASS", "evidence": v} for k, v in cases.items()),
             {"case_id": "F", "run_id": "R2", "status": "FAIL", "evidence": ""}])
         text = self.report(None, results)
@@ -79,6 +83,18 @@ class SignoffReport(unittest.TestCase):
         self.assertIn("| Execution rate = (PASS + FAIL) / tổng scope | N/A |", text)
         with self.assertRaisesRegex(ValueError, "chưa xác định scope"):
             self.report(None, results)
+
+    def test_source_without_environment_or_build_is_not_concluded(self):
+        (self.root / "ok.png").write_bytes(b"png")
+        results = self.csv("results.csv", ["case_id", "run_id", "status", "evidence"], [
+            {"case_id": "A", "run_id": "R2", "status": "PASS", "evidence": "ok.png"}])
+        for target, why in ((dict(build=None), "PASS, nguồn không ghi môi trường"), (dict(environment=None), "PASS, nguồn không ghi build")):
+            text = self.report(None, results, **target)
+            self.assertIn("| PASS | 0 |", text)
+            self.assertIn(why, text)
+        text = self.report(None, results, build=None, environment=None)
+        self.assertIn("| PASS | 1 |", text)
+        self.assertIn("1 kết quả không ghi môi trường", text)
 
     def test_conflicting_duplicate_rejected(self):
         results = self.csv("results.csv", ["case_id", "run_id", "status"], [

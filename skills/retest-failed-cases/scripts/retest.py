@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
-from qc_results import STATUSES, latest, outcomes, read_plan, read_rows, retest_line, same_text
+from qc_results import STATUSES, latest, outcomes, read_plan, read_rows, retest_line, same_expected
 
 
 def load(path):
@@ -62,6 +62,9 @@ def main():
         (folder / "evidence").mkdir()
         save(plan, dict(base=a.base, run=a.run, build=a.build, branch=a.branch, cases=chosen))
         print(f"{plan} · {len(chosen)} case: " + ", ".join(r["case_id"] for r in chosen))
+        blank = sum(not r.get("expected") for r in chosen)
+        if blank:
+            print(f"{blank} case chưa có expected nên retest xong chỉ xếp vào cần đối soát. Nhập lại run gốc kèm --cases rồi lập plan mới.")
         return
     meta = read_plan(folder)
     if not meta:
@@ -79,7 +82,7 @@ def main():
             p.error("Trạng thái chưa chuẩn hóa")
         if state in ("PASS","FAIL") and not after.get("evidence"):
             p.error("Thiếu evidence")
-        same = bool(before.get("expected")) and same_text(before["expected"], after.get("expected"))
+        same = same_expected(before, after)
         diff.append(dict(key=key, before=before["status"], after=state, result=after,
                          comparable=same and state in ("PASS","FAIL"),
                          expected_changed_or_unknown=not same))
@@ -88,7 +91,7 @@ def main():
     print(retest_line(meta, new))
     unknown = sum(d["after"] in ("PASS", "FAIL") and not (old[d["key"]].get("expected") and d["result"].get("expected")) for d in diff)
     if unknown:
-        print(f"{unknown} case thiếu expected ở run gốc hoặc run mới nên chưa biết expected có đổi không.")
+        print(f"{unknown} case thiếu expected ở run gốc hoặc run mới nên xếp vào cần đối soát. Thêm --cases khi nhập cả hai run để so được.")
     print(folder / "comparison.json")
 
 

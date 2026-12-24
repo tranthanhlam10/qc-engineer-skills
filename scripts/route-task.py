@@ -242,7 +242,7 @@ def plan(a, folder, config, agents):
         result["profile"] = profile
         if profile != "full" and (a.risk or a.complexity == "high") and code in ("5a","5b"):
             result.update(status="NEED_CONFIRM", reason="Rủi ro cao, cần review phạm vi Full trước khi thực thi.",
-                          recommended_agent=None, fallback_agent=None, model_id=None)
+                          recommended_agent=None, fallback_agent=None, model_id=None, orca_candidate=None, orca_surface=None)
         results.append(result)
     if len(results) == 1:
         return results[0]
@@ -393,6 +393,26 @@ def resolve_inputs(a, folder, out):
         a.require_mcp.append("jira")
 
 
+def orca_flags(config, agents, agent, step, tier, verified=None):
+    """Đối chiếu ứng viên với inventory CLI. Orca tách effort khỏi ID của agy."""
+    mapping = config.get("orca", {})
+    entry = mapping.get("agents", {}).get(agent, {})
+    effort = mapping.get("efforts", {}).get(tier)
+    model = entry.get(tier)
+    if tier == "L3":
+        model = entry.get("high_by_step", {}).get(step, model)
+    if not (entry.get("id") and model and effort):
+        return None
+    inventory_id = f"{model}-{effort}" if agent == "antigravity" else model
+    if verified and verified != inventory_id:
+        return None
+    for item in agents[agent]["models"]:
+        levels = item.get("efforts")
+        if item["id"] == inventory_id and isinstance(levels, list) and effort in levels:
+            return f"--agent {entry['id']} --model {model} --effort {effort}"
+    return None
+
+
 def route(a, folder, config, agents):
     if a.mode and not hasattr(a, "contract"):
         return plan(a, folder, config, agents)
@@ -407,7 +427,7 @@ def route(a, folder, config, agents):
     if a.complexity == "high" or a.risk:
         tier = escalation["tier"]
     out = dict(status="BLOCKED", step=step, recommended_agent=None, fallback_agent=None,
-               model_tier=tier, model_id=None, context_files=[], missing=[], warnings=[],
+               model_tier=tier, model_id=None, orca_candidate=None, orca_surface=None, context_files=[], missing=[], warnings=[],
                reason="", excluded={}, checks=list(skill["checks"]))
     if a.mode:
         resolve_inputs(a, folder, out)
@@ -432,6 +452,8 @@ def route(a, folder, config, agents):
     if (set(a.browser + a.exclude) - agents.keys()):
         raise ValueError("Agent không hợp lệ")
     pair = [skill["primary_agent"], skill["fallback_agent"]]
+    if tier == "L3":
+        pair = skill.get("high_agents", pair)
     allow_claude_code = a.skill in config["policy"]["claude_code_allowed_skills"]
     if not allow_claude_code:
         pair = [name for name in pair if name != "claude_code"]
@@ -495,8 +517,17 @@ def route(a, folder, config, agents):
     detail = ", ".join(a.risk) or ("Độ phức tạp cao" if a.complexity == "high" else
                                    a.stage or "Cấp mặc định theo skill")
     out["reason"] = f"{reason}. {detail} → {tier}."
+    flags = orca_flags(config, agents, chosen, step, tier, verified[chosen])
+    out["orca_candidate"] = flags
+    if flags:
+        out["orca_surface"] = config["orca"]["agents"][chosen].get("surface")
     if verified[chosen]:
-        out.update(model_id=verified[chosen], status="RECOMMENDED")
+        out["model_id"] = verified[chosen]
+    if not flags:
+        out["status"] = "NEEDS_VERIFICATION"
+        out["missing"].append("Thiếu mapping Orca khớp agent, model và effort. Dừng, kiểm tra orca agent models --json.")
+    elif verified[chosen]:
+        out["status"] = "RECOMMENDED"
     else:
         out.update(status="NEEDS_VERIFICATION")
         out["missing"].append(f"Xác minh model {tier} khả dụng và đạt benchmark trước khi chạy.")

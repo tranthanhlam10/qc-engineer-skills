@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 
-from qc_results import (CAUSES, ROOT, VIEWS, VN, append, clean, finish, identity, keep, label, one_line, points,
+from qc_results import (CAUSES, ROOT, VIEWS, VN, append, clean, find_case, finish, identity, keep, label, one_line, points,
                         read_cases, read_plan, run_folder, settle, short, tally)
 
 CASE_ID = r"TC[-_](?:[A-Z0-9]+[-_])*\d+"
@@ -35,7 +35,8 @@ def read_allure(path):
         key = data.get("historyId") or data.get("uuid")
         if key not in latest or (data.get("stop") or 0) >= (latest[key].get("stop") or 0):
             latest[key] = dict(data, raw=file)  # case chạy lại, giữ lượt mới nhất
-    for data in latest.values():
+    # Tên file là ngẫu nhiên nên xếp theo tên test, để các test cùng mã case giữ số thứ tự giữa các lượt.
+    for data in sorted(latest.values(), key=lambda d: (d.get("name") or "", str(d.get("historyId") or ""))):
         steps = list(walk(data.get("steps")))
         files = [a for part in (data, *steps) for a in part.get("attachments") or []]
         start, stop = data.get("start"), data.get("stop")
@@ -43,7 +44,8 @@ def read_allure(path):
             name=data.get("name") or "",
             status={"passed": "PASS", "failed": "FAIL", "broken": "FAIL", "skipped": "NOT RUN"}.get(data.get("status"), "REVIEW"),
             message=(data.get("statusDetails") or {}).get("message") or "",
-            variant=[(p.get("name"), str(p.get("value"))) for p in data.get("parameters") or []],
+            variant=[(p.get("name"), str(p.get("value"))) for p in data.get("parameters") or []
+                     if not p.get("excluded")],  # Allure đánh dấu tham số động, ví dụ Retry
             assertions=sum(bool(ASSERTION.search(s.get("name") or "")) for s in steps),
             seconds=(stop - start) / 1000 if start and stop else None,
             executed_at=vn_time(datetime.fromtimestamp(stop / 1000, VN).isoformat() if stop else "", data["raw"]),
@@ -71,18 +73,22 @@ def vn_time(value, path):
 
 
 def read_junit(path):
-    for suite in ET.parse(path).getroot().iter("testsuite"):
+    root = ET.parse(path).getroot()
+    # Chỉ Playwright có id ở thẻ gốc và ghi tên project vào hostname. Công cụ khác ghi tên máy.
+    playwright = root.tag == "testsuites" and "id" in root.attrib
+    for suite in root.iter("testsuite"):
+        variant = [("Project", suite.get("hostname"))] if playwright and suite.get("hostname") else []
         for case in suite.findall("testcase"):
             # Playwright ghi file đính kèm theo đường dẫn tính từ file XML.
             attached = re.findall(r"\[\[ATTACHMENT\|(.+?)\]\]", case.findtext("system-out") or "")
             problem = next((e for e in case if e.tag in ("failure", "error")), None)
             skipped = case.find("skipped") is not None
-            seconds = case.get("time")
+            seconds, assertions = case.get("time"), case.get("assertions") or ""
             yield dict(
                 name=" ".join(v for v in (case.get("classname"), case.get("name")) if v),
                 status="FAIL" if problem is not None else "NOT RUN" if skipped else "PASS",
                 message="" if problem is None else problem_text(problem),
-                variant=[], assertions=None, seconds=float(seconds.replace(",", "")) if seconds else None,
+                variant=variant, assertions=int(assertions) if assertions.isdecimal() else None, seconds=float(seconds.replace(",", "")) if seconds else None,
                 executed_at=vn_time(suite.get("timestamp"), path), raw=path,
                 files=[(path.parent / name, mimetypes.guess_type(name)[0] or "") for name in attached])
 
@@ -104,32 +110,39 @@ def classify(message, rules):
     return "unknown", message
 
 
-def convert(records, a, rules, folder, cases, plan):
-    found = [(re.search(a.case_pattern, r["name"]), r) for r in records]
-    repeated = Counter(m[0] for m, _ in found if m)
-    planned = {identity(c) for c in plan["cases"]} if plan else set()  # lượt retest giữ đúng biến thể của run gốc
+def convert(records, a, config, folder, cases, plan):
+    """Biến thể lấy từ tham số của chính test, không phụ thuộc lượt này chạy bao nhiêu test, để retest so đúng cặp."""
+    found = []
+    for r in records:
+        match = re.search(a.case_pattern, r["name"])
+        params = [f"{k}={v}" for k, v in r["variant"] if match and v != match[0] and k not in config.get("ignore_parameters", ())]
+        found.append((match, ", ".join(params) if a.variant is None else a.variant, r))
+    repeated = Counter((m[0], variant) for m, variant, _ in found if m)
+    planned = {identity(c) for c in plan["cases"]} if plan else set()
     design = {identity(c): c for c in cases or []}
     result, nameless, outside, seen = [], [], [], Counter()
-    for match, r in found:
+    for match, variant, r in found:
         if not match:
             nameless.append(r["name"])
             continue
         case, status, message, cause = match[0], r["status"], clean(r["message"]), ""
-        variant = ", ".join(f"{k}={v}" for k, v in r["variant"] if v != case)
-        if repeated[case] == 1 and (case, a.role, variant) not in planned:
-            variant = ""
-        known = design.get((case, a.role, variant)) or design.get((case, "", "")) or {}
+        known = find_case(design, (case, a.role, variant)) or {}
         if status == "FAIL":
-            cause, message = classify(message, rules)
+            cause, message = classify(message, config["rules"])
             status = "FAIL" if cause == "product" else "REVIEW"
-        elif status == "PASS" and r["assertions"] is not None and not a.reviewed:
-            if r["assertions"] < max(1, len(points(known.get("expected")))):
+        elif status == "PASS" and not a.reviewed:
+            if r["assertions"] is None:
+                status, cause = "REVIEW", "unknown_assertions"
+            elif r["assertions"] < max(1, len(points(known.get("expected")))):
                 status, cause = "REVIEW", "few_assertions" if r["assertions"] else "no_assertion"
-        seen[case, variant] += 1
-        if seen[case, variant] > 1:  # cùng mã nhưng là hai test khác nhau, không được ghi đè
+        if repeated[case, variant] > 1:  # nhiều test cùng mã. Đánh số từ #1 để một test chạy lẻ không bị nhận nhầm
+            seen[case, variant] += 1
             variant = f"{variant} #{seen[case, variant]}".strip()
         if plan and (case, a.role, variant) not in planned:
-            outside.append(label((case, a.role, variant)))
+            base = [k for k in sorted(planned) if k[0] == case]
+            why = "" if not base else (", run gốc là " + ", ".join(map(label, base)) if any(k[2] or k[1] for k in base)
+                                       else ", run gốc không ghi biến thể")
+            outside.append(label((case, a.role, variant)) + why)
             continue
         evidence = []
         if status != "NOT RUN":
@@ -164,8 +177,8 @@ def render(rows, nameless, outside, target, reviewed):
     thin = sum(r["assertions"] == 1 and not r["expected"] for r in passed)
     if thin:
         print(f"\n{thin} case PASS chỉ có 1 assertion. Thêm --cases để so với số ý của expected.")
-    if any(r["assertions"] == "" for r in passed):
-        print("\nNguồn không ghi số assertion. Rà assertion của các case PASS trước khi chốt.")
+    if any(r["cause"] == "unknown_assertions" for r in rows):
+        print("\nNguồn không ghi số assertion nên PASS chuyển thành REVIEW. Rà bộ test kiểm đủ expected rồi nhập vào một run khác kèm --reviewed.")
     timed = sorted((r for r in rows if r["duration_s"] != ""), key=lambda r: -r["duration_s"])
     if timed:
         total = sum(r["duration_s"] for r in timed)
@@ -174,7 +187,7 @@ def render(rows, nameless, outside, target, reviewed):
     if nameless:
         print(f"{len(nameless)} kết quả không có mã case, không đưa vào CSV: " + "; ".join(n[:60] for n in nameless[:3]))
     if outside:
-        print(f"{len(outside)} kết quả ngoài plan.json của lượt retest, không đưa vào CSV: {', '.join(outside[:5])}"
+        print(f"{len(outside)} kết quả ngoài plan.json của lượt retest, không đưa vào CSV: {'; '.join(outside[:5])}"
               f"{' …' if len(outside) > 5 else ''}. Cần dùng thì nhập vào một run khác.")
 
 
@@ -187,6 +200,8 @@ def main():
     p.add_argument("--env", required=True, choices=["testing", "staging"])
     p.add_argument("--build", default="")
     p.add_argument("--role", default="")
+    p.add_argument("--variant", help="Biến thể của cả lượt, thay cho tham số trong nguồn, ví dụ browser=firefox. "
+                   "Để rỗng khi run gốc không ghi biến thể và đã xác nhận là cùng biến thể")
     p.add_argument("--cases", type=Path, help="File test case .csv hoặc .md, để ghi kèm expected và ưu tiên")
     p.add_argument("--reviewed", action="store_true", help="Assertion của bộ test đã được rà là kiểm đủ expected")
     p.add_argument("--case-pattern", default=CASE_ID, help="Regex tìm mã case trong tên test")
@@ -202,16 +217,17 @@ def main():
     if not reader:
         p.error(f"Không nhận ra định dạng. Hỗ trợ: {', '.join(READERS)}")
     try:
-        rules = json.loads((ROOT / "config/failure-rules.yaml").read_text(encoding="utf-8"))["rules"]
+        config = json.loads((ROOT / "config/failure-rules.yaml").read_text(encoding="utf-8"))
         records = list(reader(a.input))
         if not records:
             raise ValueError("Không có kết quả nào trong nguồn")
         cases = read_cases(a.cases) if a.cases else None
         plan = read_plan(folder)
         settle(a, [], plan)
-        rows, nameless, outside = convert(records, a, rules, folder, cases, plan)
+        rows, nameless, outside = convert(records, a, config, folder, cases, plan)
         if not rows and outside:
-            raise ValueError(f"Không kết quả nào nằm trong plan.json, ví dụ: {outside[0]}. Kiểm tra --role và biến thể")
+            raise ValueError(f"Không kết quả nào nằm trong plan.json, ví dụ: {outside[0]}. "
+                             "Chỉ khi đúng là cùng biến thể với run gốc mới đặt lại bằng --role hoặc --variant")
         if not rows:
             raise ValueError(f"Không tên test nào có mã case, ví dụ: {nameless[0][:80]}")
         append(target, rows)

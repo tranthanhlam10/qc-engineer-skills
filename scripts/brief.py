@@ -83,6 +83,9 @@ def brief(ticket, step):
     inputs = [s for s in (inputs or ["5a", "5b", "6"]) if s != step]  # bước 7 tổng hợp từ 5a, 5b, 6
 
     out = [f"Làm tiếp bước {step} của {ticket} trong phiên mới này. Đây là bản bàn giao rút gọn từ HANDOFF.", ""]
+    out.append(f"Orca · Đối chiếu python3 scripts/route-task.py --ticket {ticket} --step {step} "
+               "với cờ thực tế. Kiểm tra orca_candidate bằng orca agent models --json trước khi mở phiên. "
+               "Thiếu --agent, --model hoặc --effort thì dừng, không dùng mặc định.")
     for key in ("Jira và tính năng", "Phạm vi, môi trường và build", "Việc tiếp theo", "Điểm đang chờ và người xử lý"):
         if info.get(key):
             out.append(f"- {key}: {info[key]}")

@@ -25,7 +25,7 @@ FIELDS = (*KEY, "priority", "branch", "run_id", "environment", "build", "execute
 STATUSES = ("PASS", "FAIL", "BLOCKED", "NOT RUN", "REVIEW")  # REVIEW là chưa kết luận được
 CAUSES = {"product": "nghi lỗi sản phẩm", "test": "nghi lỗi test", "environment": "nghi lỗi môi trường",
           "no_assertion": "PASS nhưng không có assertion", "few_assertions": "PASS nhưng ít assertion hơn số ý của expected",
-          "unknown": "chưa rõ nguyên nhân"}
+          "unknown_assertions": "PASS nhưng nguồn không ghi số assertion", "unknown": "chưa rõ nguyên nhân"}
 VIEWS = {"5a": ("04-results-backend", "Kết quả BACKEND"), "5b": ("04-results-ui", "Kết quả UI")}
 MARK = "<!-- Script sinh từ runs/*/results.csv. Chỉ viết thêm dưới mục Ghi chú, phần còn lại sẽ bị thay. -->"
 NOTE = "## Ghi chú"
@@ -127,6 +127,11 @@ def label(key):
     return f"{key[0]} ({extra})" if extra else key[0]
 
 
+def find_case(cases, key):
+    """Test case ứng với một kết quả. File test case thường không ghi biến thể hoặc role."""
+    return cases.get(key) or cases.get((*key[:2], "")) or cases.get((key[0], "", ""))
+
+
 def timestamp(row):
     value = row.get("executed_at") or ""
     if not value:
@@ -165,6 +170,11 @@ def same_text(a, b):
     return a == b
 
 
+def same_expected(before, after):
+    """Hai lần chấm chỉ so được khi cả hai cùng ghi expected và nội dung như nhau."""
+    return bool(before.get("expected") and after.get("expected")) and same_text(before["expected"], after["expected"])
+
+
 def outcomes(plan, current):
     """Kết quả retest theo nhóm, so từng case trong kế hoạch với dòng hiện hành của run mới."""
     groups = {name: [] for name in ("hết lỗi", "còn lỗi", "đạt", "lỗi mới", "bị chặn", "chưa chạy", "cần đối soát")}
@@ -173,8 +183,7 @@ def outcomes(plan, current):
         status, failed = after.get("status", "NOT RUN"), before["status"] == "FAIL"
         name = {"PASS": "hết lỗi" if failed else "đạt", "FAIL": "còn lỗi" if failed else "lỗi mới",
                 "BLOCKED": "bị chặn", "NOT RUN": "chưa chạy"}.get(status, "cần đối soát")
-        old, new = before.get("expected"), after.get("expected")
-        if status in ("PASS", "FAIL") and old and new and not same_text(old, new):
+        if status in ("PASS", "FAIL") and not same_expected(before, after):
             name = "cần đối soát"
         groups[name].append(label(identity(before)))
     return {name: cases for name, cases in groups.items() if cases}
@@ -317,7 +326,10 @@ def run_section(folder, file):
     rows = read_rows(file)
     current, head, plan = latest(rows), rows[-1], read_plan(file.parent)
     when = max(filter(None, map(timestamp, rows)), default=None)
-    title = [head["run_id"], f"build {head['build'] or 'chưa ghi'}", head["environment"],
+    variants = {key[2] for key in current}
+    same = variants.pop() if len(variants) == 1 else ""  # cả run cùng một biến thể thì ghi một lần ở tiêu đề
+    name = lambda key: label((*key[:2], "" if same else key[2]))
+    title = [head["run_id"], f"build {head['build'] or 'chưa ghi'}", head["environment"], same,
              f"{when.astimezone(VN):%d/%m/%Y %H:%M}" if when else ""]
     lines = ["## " + " · ".join(filter(None, title)), "",
              f"{tally(current.values())} · [results.csv]({file.relative_to(folder)})"]
@@ -326,12 +338,12 @@ def run_section(folder, file):
     items, passed = [], []
     for key, row in current.items():
         if row["status"] == "PASS":
-            passed.append(label(key))
+            passed.append(name(key))
             continue
         cause = CAUSES.get(row["cause"]) if row["status"] == "REVIEW" else None
         # Lỗi tự động thường chỉ khác nhau ở số hoặc mã. Mỗi FAIL giữ một dòng riêng vì có thể là một bug.
         group = key if row["status"] == "FAIL" else (cause, re.sub(r"\S*\d\S*", "#", row["actual"])[:120]) if cause else row["actual"]
-        items.append(dict(case=label(key), status=row["status"], group=group, expected=row["expected"],
+        items.append(dict(case=name(key), status=row["status"], group=group, expected=row["expected"],
                           detail=": ".join(filter(None, (cause, row["actual"]))), links=evidence_links([row], folder, folder)))
     if items:
         lines += ["", *follow_up(items)]

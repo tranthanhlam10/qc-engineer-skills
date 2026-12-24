@@ -124,6 +124,8 @@ class Brief(Sandbox):
         self.assertIn("Nên dùng: Antigravity Neon Medium", text)
         pasted = subprocess.check_output(["python3", "scripts/brief.py", "QA-1"], cwd=self.root, text=True, stderr=subprocess.DEVNULL)
         self.assertTrue(pasted.startswith("Làm tiếp bước 5b"))
+        self.assertIn("route-task.py --ticket QA-1 --step 5b", pasted)
+        self.assertIn("orca agent models --json", pasted)
         self.assertEqual(before, hand.read_bytes())
 
     def test_asks_for_step_when_unclear(self):
@@ -154,6 +156,10 @@ class ImportResults(Sandbox):
                                "--input", source or self.source, *args)
         with (self.folder / "runs" / run / "results.csv").open(encoding="utf-8") as f:
             return text, {(r["case_id"], r["variant"]): r for r in csv.DictReader(f)}
+
+    def retest(self, *args):
+        return subprocess.check_output(["python3", self.root / "skills/retest-failed-cases/scripts/retest.py", *args],
+                                       cwd=self.folder, text=True)
 
     def test_allure_status_cause_and_report(self):
         self.allure("[TC-A-001] ok", "passed")
@@ -190,7 +196,7 @@ class ImportResults(Sandbox):
                         parameters=[dict(name="Project", value=browser)])
         self.allure("TC_B_002 mot trinh duyet", "passed", parameters=[dict(name="Project", value="chromium")])
         _, found = self.load("R1", "--build", "B2")
-        self.assertEqual(set(found), {("TC_B_001", "Project=chromium"), ("TC_B_001", "Project=firefox"), ("TC_B_002", "")})
+        self.assertEqual(set(found), {("TC_B_001", "Project=chromium"), ("TC_B_001", "Project=firefox"), ("TC_B_002", "Project=chromium")})
         evidence = found["TC_B_001", "Project=firefox"]["evidence"]
         self.assertIn("runs/R1/evidence/TC_B_001-shot.png", evidence)
         self.assertIn("trace.zip", evidence)  # file nặng thì chỉ ghi đường dẫn gốc
@@ -227,6 +233,87 @@ class ImportResults(Sandbox):
         cases = json.loads((self.folder / "runs/R2/comparison.json").read_text())["cases"]
         self.assertEqual([(c["key"], c["before"], c["after"]) for c in cases], [(["TC_E_001", "", "shop=B"], "FAIL", "PASS")])
 
+    def test_variant_key_does_not_depend_on_what_else_ran(self):
+        def run(browser, status, *extra):
+            shutil.rmtree(self.source)
+            self.source.mkdir()
+            self.allure("TC_G_001 gia", status, "AssertionError" if status == "failed" else "", history=browser, parameters=[
+                dict(name="Project", value=browser), dict(name="Retry", value="1", excluded=True), *extra])
+        cases = self.folder / "cases.csv"
+        cases.write_text("case_id,expected\nTC_G_001,Hiện giá\n")
+        run("firefox", "failed")
+        _, found = self.load("R1", "--build", "B1", "--cases", cases)
+        self.assertEqual(set(found), {("TC_G_001", "Project=firefox")})  # chạy một trình duyệt vẫn giữ tên, bỏ tham số Allure đánh dấu là động
+        view = (self.folder / "04-results-backend.md").read_text()  # biến thể chung của cả run chỉ ghi một lần
+        self.assertIn("## R1 · build B1 · testing · Project=firefox · ", view)
+        self.assertIn("| TC_G_001 | FAIL |", view)
+        self.retest("plan", "--base", "R1", "--run", "R2", "--branch", "5a", "--build", "B2")
+
+        run("chromium", "passed")
+        text = self.run_script("import-results.py", "--ticket", "QA-1", "--run", "R2", "--branch", "5a", "--env", "testing",
+                               "--cases", cases, "--input", self.source, code=2)
+        self.assertIn("TC_G_001 (Project=chromium), run gốc là TC_G_001 (Project=firefox)", text)
+        self.assertFalse((self.folder / "runs/R2/results.csv").exists())
+
+        run("firefox", "passed", dict(name="luc chay", value="1766567890"))
+        rules = self.root / "config/failure-rules.yaml"
+        rules.write_text(json.dumps(dict(json.loads(rules.read_text()), ignore_parameters=["luc chay"])))
+        self.load("R2", "--cases", cases)
+        self.assertIn("Retest của R1: 1 hết lỗi (TC_G_001 (Project=firefox))", self.retest("compare", "--run", "R2"))
+
+    def test_variant_can_be_named_when_base_or_source_has_none(self):
+        (self.folder / "goc.json").write_text(json.dumps([dict(
+            case_id="TC_H_001", branch="5a", run_id="R1", status="FAIL", expected="Hiện giá")]))  # run gốc từ Sheet
+        self.retest("plan", "goc.json", "--base", "R1", "--run", "R2", "--branch", "5a", "--build", "B2")
+        self.allure("TC_H_001 gia", "passed", parameters=[dict(name="Project", value="chromium")])
+        text = self.run_script("import-results.py", "--ticket", "QA-1", "--run", "R2", "--branch", "5a", "--env", "testing",
+                               "--input", self.source, code=2)
+        self.assertIn("run gốc không ghi biến thể", text)
+        self.assertIn("--variant", text)
+        _, found = self.load("R2", "--variant", "")
+        self.assertEqual(set(found), {("TC_H_001", "")})
+        xml = self.root.parent / "junit.xml"
+        xml.write_text('<testsuite><testcase name="TC-H-002"><failure message="AssertionError"/></testcase></testsuite>')
+        self.assertEqual(set(self.load("R3", "--variant", "browser=firefox", source=xml)[1]), {("TC-H-002", "browser=firefox")})
+
+    def test_two_tests_sharing_a_case_id_are_never_swapped(self):
+        def run(**results):
+            shutil.rmtree(self.source)
+            self.source.mkdir()
+            for name, status in results.items():  # thứ tự file Allure là ngẫu nhiên, ở đây đảo lại giữa hai run
+                self.allure(f"TC_I_001 {name}", status, "AssertionError" if status == "failed" else "")
+        run(sua="failed", tao="passed")
+        _, found = self.load("R1", "--build", "B1")
+        self.assertEqual({v: r["status"] for (_, v), r in found.items()}, {"#1": "FAIL", "#2": "PASS"})
+        self.retest("plan", "--base", "R1", "--run", "R2", "--branch", "5a", "--build", "B2")
+        run(tao="passed")  # chỉ chạy lại test vốn đã đạt, không được tính là hết lỗi
+        self.assertIn("nằm trong plan.json", self.run_script(
+            "import-results.py", "--ticket", "QA-1", "--run", "R2", "--branch", "5a", "--env", "testing", "--input", self.source, code=2))
+        run(tao="passed", sua="failed")
+        _, found = self.load("R2")
+        self.assertEqual({v: r["status"] for (_, v), r in found.items()}, {"#1": "FAIL"})
+
+    def test_junit_assertion_count_and_playwright_project(self):
+        cases = self.folder / "cases.csv"
+        cases.write_text('case_id,expected\nTC-K-001,Hiện giá\nTC-K-002,"Hiện giá; đúng đơn vị"\nTC-K-003,"Hiện giá; đúng đơn vị"\nTC-K-004,Hiện giá\n')
+        xml = self.root.parent / "junit.xml"
+        xml.write_text('<testsuite><testcase name="TC-K-001" assertions="0"/><testcase name="TC-K-002" assertions="1"/>'
+                       '<testcase name="TC-K-003" assertions="2"/><testcase name="TC-K-004"/></testsuite>')
+        text, found = self.load("J1", "--cases", cases, "--build", "B1", source=xml)
+        self.assertEqual([(r["status"], r["cause"], r["assertions"]) for r in found.values()],
+                         [("REVIEW", "no_assertion", "0"), ("REVIEW", "few_assertions", "1"), ("PASS", "", "2"),
+                          ("REVIEW", "unknown_assertions", "")])
+        self.assertIn("nhập vào một run khác kèm --reviewed", text)
+        _, found = self.load("J2", "--cases", cases, "--reviewed", source=xml)
+        self.assertEqual({r["status"] for r in found.values()}, {"PASS"})
+        # Playwright ghi tên project vào hostname và có id ở thẻ gốc. Công cụ khác ghi tên máy, không phải biến thể.
+        for run, root in (("J3", '<testsuites id="" name="">'), ("J4", "<testsuites>")):
+            xml.write_text(root + "".join(f'<testsuite hostname="{h}"><testcase name="TC-K-00{n}"/></testsuite>'
+                                          for n, h in ((1, "chromium"), (1, "firefox"), (2, "firefox"))) + "</testsuites>")
+            _, found = self.load(run, "--reviewed", source=xml)
+            self.assertEqual(list(found), [("TC-K-001", "Project=chromium"), ("TC-K-001", "Project=firefox"), ("TC-K-002", "Project=firefox")]
+                             if run == "J3" else [("TC-K-001", "#1"), ("TC-K-001", "#2"), ("TC-K-002", "")])
+
     def test_junit_and_unknown_format(self):
         xml = self.root.parent / "junit.xml"
         xml.write_text('<testsuites><testsuite><testcase classname="TC-C-001" name="GET /a" time="1,200.5"/>'
@@ -235,7 +322,7 @@ class ImportResults(Sandbox):
                        '<testcase name="TC-C-004"><skipped/></testcase></testsuite></testsuites>')
         _, found = self.load("J1", source=xml)
         self.assertEqual([(r["status"], r["cause"]) for r in found.values()],
-                         [("PASS", ""), ("FAIL", "product"), ("REVIEW", "test"), ("NOT RUN", "")])
+                         [("REVIEW", "unknown_assertions"), ("FAIL", "product"), ("REVIEW", "test"), ("NOT RUN", "")])
         self.assertEqual(found["TC-C-001", ""]["assertions"], "")
         self.assertIn("định dạng", self.run_script("import-results.py", "--ticket", "QA-1", "--run", "X", "--branch", "5a",
                                                     "--env", "testing", "--input", self.root / "rules", code=2))
@@ -277,12 +364,12 @@ Caused by: Error: connect ECONNREFUSED 127.0.0.1:80
         os.utime(xml, (1798000000, 1798000000))  # nguồn không ghi múi giờ thì lấy lúc ghi xong file
         _, found = self.load("J2", source=xml)
         self.assertEqual({k: (r["status"], r["cause"], r["executed_at"]) for k, r in found.items()}, {
-            ("TC-D-001", ""): ("FAIL", "product", "2026-12-24T11:00:30+07:00"),
+            ("TC-D-001", "#1"): ("FAIL", "product", "2026-12-24T11:00:30+07:00"),
             ("TC-D-001", "#2"): ("FAIL", "product", "2026-12-24T11:00:30+07:00"),
             ("TC-D-002", ""): ("FAIL", "product", "2026-12-23T11:26:40+07:00"),
             ("TC-D-003", ""): ("REVIEW", "environment", "2026-12-23T11:26:40+07:00")})
-        self.assertIn('Expected: "5" Received: "6"', found["TC-D-001", ""]["actual"])
-        kept = [(self.folder / found["TC-D-001", v]["evidence"]).read_bytes() for v in ("", "#2")]
+        self.assertIn('Expected: "5" Received: "6"', found["TC-D-001", "#1"]["actual"])
+        kept = [(self.folder / found["TC-D-001", v]["evidence"]).read_bytes() for v in ("#1", "#2")]
         self.assertEqual(kept, [b"a", b"b"])
 
 

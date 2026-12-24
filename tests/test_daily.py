@@ -72,4 +72,16 @@ class Daily(unittest.TestCase):
         report=self.route("QA-2","--step","7","--input","scope=all","--input","results=csv","--run","R1")
         self.assertEqual(report["step"],"7")
         self.assertNotIn("steps",report)
-        self.assertIsNotNone(report["recommended_agent"])
+        self.assertEqual(report["orca_candidate"], "--agent antigravity --model gemini-4-neon --effort medium")
+        self.assertIsNone(lite["orca_candidate"])
+        ui = ("--mode", "full", "--environment", "testing", "--build", "B1", "--build-ready",
+              "--browser", "codex", "--input", "cases=TC1", "--input", "expected=ok", "--input", "test_data=fixture")
+        self.assertEqual(self.route("QA-1", *ui)["orca_candidate"], "--agent codex --model gpt-6.3-astra --effort medium")
+        self.assertIsNone(self.route("QA-1", *ui, "--complexity", "high")["orca_candidate"])
+        self.create("QA-4", "--profile", "full")
+        full = self.route("QA-4", "--mode", "full", "--input", "scope=cart", "--input", "requirements=AC1",
+                          "--input", "confirmed_rules=R1")
+        plan = next(r for r in full["steps"] if r["step"] == "2")
+        self.assertEqual(plan["orca_candidate"], "--agent claude --model claude-sonnet-5-5 --effort medium")
+        self.assertEqual(plan["status"], "NEEDS_VERIFICATION")
+        self.assertIsNone(plan["model_id"])

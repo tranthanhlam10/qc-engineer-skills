@@ -36,7 +36,7 @@ Cập nhật 24/12/2026 · [README](../README.md) · [Kiến trúc](ARCHITECTURE
 | 24/12 | Codex hỏi lại trước khi ghi Confluence và Google Sheets | Đổi cấu hình trên máy | Chưa thử bằng một lần ghi thật |
 | 24/12 | Gộp tài liệu | Còn README, Kiến trúc, Roadmap và thư mục review | Link và lệnh trong tài liệu đã chạy kiểm |
 
-Test của repo đạt **53/53** ngày 24/12/2026.
+Test của repo đạt **64/64** ngày 24/12/2026.
 
 <a id="tiep-theo"></a>
 ## 3. Việc tiếp theo
@@ -59,7 +59,7 @@ Việc 2 và 4 làm song song được trong lúc chạy việc 1.
 <a id="chay-that"></a>
 ### 4.1. Chạy thử trên ticket thật
 
-- [ ] Trước khi nghiệm thu D4, sửa và kiểm hồi quy [5 trường hợp sai kết luận](review/2026-12-24-workflow.md) về biến thể, môi trường, build, assertion JUnit và expected khi retest.
+- [x] Trước khi nghiệm thu D4, sửa và kiểm hồi quy [5 trường hợp sai kết luận](review/2026-12-24-workflow.md) về biến thể, môi trường, build, assertion JUnit và expected khi retest.
 
 - [ ] Một bug Lite từ lúc nhận tới lúc lưu bằng chứng. Xem bảng đầu ngày sau khi đóng việc.
 - [ ] Một feature Standard và một thay đổi Full về quyền hoặc giá. Kiểm các bước được bỏ và lý do.
