@@ -17,8 +17,8 @@ from pathlib import Path
 import re
 import sys
 
-from qc_results import (KEY, ROOT, STATUSES, VIEWS, VN, append, cell, clean, evidence, finish, identity, keep, label,
-                        latest, md, points, read_cases, read_plan, read_rows, run_folder, settle, short, timestamp)
+from qc_results import (KEY, ROOT, STATUSES, VIEWS, VN, append, cell, clean, evidence, find_case, finish, identity, keep,
+                        label, latest, md, points, read_cases, read_plan, read_rows, run_folder, settle, short, timestamp)
 
 FIELDS = {*KEY, "status", "expected", "actual", "evidence", "executed_at"}
 ALIASES = {"BUG": "FAIL", "FAILED": "FAIL", "PASSED": "PASS"}
@@ -70,7 +70,7 @@ def check(item, a, cases, planned, current, folder, now):
     if planned is not None and key not in planned:
         errors.append("không nằm trong plan.json của lượt retest này")
     if cases is not None:
-        case = cases.get(key) or cases.get((key[0], "", ""))
+        case = find_case(cases, key)
         if case:
             row.update(expected=case.get("expected") or row["expected"], priority=case.get("priority", ""))
         else:

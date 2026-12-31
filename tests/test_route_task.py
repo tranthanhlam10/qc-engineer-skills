@@ -65,6 +65,13 @@ class Route(unittest.TestCase):
         self.assertEqual(d["recommended_agent"], "codex")
         self.assertIsNone(d["fallback_agent"])
 
+    def test_mcp_alias_preserves_agent_scope(self):
+        for required, verified in (("google_sheets", "google-sheets"), ("google-sheets", "google_sheets")):
+            result = self.go("--require-mcp", required, "--verified-mcp", "antigravity=" + verified)
+            self.assertEqual(result["recommended_agent"], "antigravity")
+            self.assertIsNone(result["fallback_agent"])
+            self.assertIn("--verified-mcp codex=", " ".join(result["excluded"]["codex"]))
+
     def test_build_and_browser(self):
         args = ["--environment", "testing", "--browser", "codex"]
         self.assertEqual(self.go(*args, skill="test-ui")["status"], "BLOCKED")
@@ -97,10 +104,39 @@ class Route(unittest.TestCase):
         self.assertEqual(d["status"], "SCRIPT_ONLY")
         self.assertIsNone(d["recommended_agent"])
 
+    def test_orca_fallback_and_escalation(self):
+        fallback = self.go("--quota", "claude_code=100", skill="write-test-plan")
+        self.assertIsNone(fallback["orca_surface"])
+        self.assertEqual(fallback["orca_candidate"], "--agent antigravity --model gemini-4-neon --effort medium")
+        high = self.go("--risk", "multiple_services", skill="write-test-plan")
+        self.assertEqual(high["orca_candidate"], "--agent antigravity --model claude-opus-5-5 --effort high")
+        low = self.go("--stage", "extract_sources", skill="review-requirements")
+        self.assertEqual(low["orca_candidate"], "--agent antigravity --model gemini-4-neon --effort low")
+
+    def test_orca_unknown_model_or_effort(self):
+        model = self.agents["codex"]["models"][0]
+        for change in (dict(efforts="unknown"), dict(id="unknown", efforts=["medium"], tier="L2", smoke_test="passed")):
+            model.update(change)
+            result = self.go("--exclude", "antigravity")
+            self.assertIsNone(result["orca_candidate"])
+            self.assertEqual(result["status"], "NEEDS_VERIFICATION")
+            self.assertIn("orca agent models", result["missing"][0])
+
     def test_verified_model(self):
         m = self.agents["codex"]["models"][0]
         m.update(tier="L2", smoke_test="passed")
-        self.assertEqual(self.go()["model_id"], m["id"])
+        result = self.go()
+        self.assertEqual(result["model_id"], m["id"])
+        self.assertEqual(result["status"], "RECOMMENDED")
+        self.assertEqual(result["orca_surface"], "terminal")
+        self.assertEqual(result["orca_candidate"], "--agent codex --model gpt-6.3-astra --effort medium")
+        config = deepcopy(CFG)
+        del config["orca"]
+        args = api["args_for"](["--ticket", "QC-1", "--skill", "write-test-cases"])
+        missing = api["route"](args, self.folder, config, self.agents)
+        self.assertEqual(missing["status"], "NEEDS_VERIFICATION")
+        self.assertIsNone(missing["orca_candidate"])
+        self.assertIsNone(missing["orca_surface"])
 
     def test_bad_usage_and_exhausted(self):
         now = datetime.now(timezone.utc).isoformat()

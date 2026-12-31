@@ -4,6 +4,18 @@ backend_runbooks:
 inventory: config/models.yaml
 rules: rules/model-routing.md
 # Khóa agent trùng với agents trong inventory. Các cấp là mục tiêu chờ benchmark 6.10.
+# Ứng viên Orca theo cấp, không thay thế benchmark trong inventory.
+orca:
+  efforts: {L1: low, L2: medium, L3: high}
+  agents:
+    claude_code: {id: claude, L2: claude-sonnet-5-5}
+    codex: {id: codex, surface: terminal, L1: gpt-6.3-astra, L2: gpt-6.3-astra, L3: gpt-6.3-astra}
+    antigravity:
+      id: antigravity
+      L1: gemini-4-neon
+      L2: gemini-4-neon
+      L3: claude-sonnet-5-5
+      high_by_step: {"2": claude-opus-5-5, "7": claude-opus-5-5}
 policy:
   mode: recommend_only
   claude_code_allowed_skills: [write-test-plan]
@@ -46,6 +58,7 @@ skills:
     escalate_if_any: [ba_dev_conflict]
 
   write-test-plan:
+    high_agents: [antigravity]
     primary_agent: claude_code
     fallback_agent: antigravity
     default_tier: L2

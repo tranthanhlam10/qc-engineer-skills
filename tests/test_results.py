@@ -49,11 +49,11 @@ class Results(Sandbox):
         self.assertEqual(done.returncode, code, done.stdout + done.stderr)
         return done.stdout + done.stderr
 
-    def quick(self, run, results, build="B1", branch="5b", **extra):
+    def quick(self, run, results, build="B1", branch="5b", env="testing", **extra):
         """Ghi nhanh nhiều case không cần file test case."""
         proof = self.proof(run)
         return self.record(run, *(dict(case_id=k, status=s, actual=f"thấy {k}", expected="x", evidence=proof, **extra)
-                                  for k, s in results.items()), flags=("--branch", branch, "--env", "testing", "--build", build))
+                                  for k, s in results.items()), flags=("--branch", branch, "--env", env, "--build", build))
 
     def rows(self, run):
         with (self.folder / "runs" / run / "results.csv").open(encoding="utf-8") as f:
@@ -64,6 +64,10 @@ class Results(Sandbox):
                               cwd=self.root, text=True, capture_output=True)
         self.assertEqual(done.returncode, code, done.stderr)
         return (self.root / done.stdout.splitlines()[0]).read_text() if not code else done.stderr
+
+    def scope(self, text):
+        (self.folder / "scope.csv").write_text(text)
+        return "work/QA-1/scope.csv"
 
     def retest(self, *args):
         return subprocess.check_output(["python3", self.root / "skills/retest-failed-cases/scripts/retest.py", *args],
@@ -230,6 +234,72 @@ class Report(Results):
         self.assertIn("PASS thiếu bằng chứng, không thấy file runs/R1/evidence/b.yml", text)
         self.assertEqual(sorted(p.name for p in self.folder.glob("04-results*.md")),
                          ["04-results-backend.md", "04-results-ui.md", "04-results-v2.md", "04-results.md"])
+
+    def test_other_environment_never_counts_for_the_target(self):
+        self.quick("T1", {"A": "PASS", "B": "PASS"})
+        self.assertIn("Môi trường không khớp: nguồn có testing, yêu cầu staging", self.report("--run", "T1", "--environment", "staging", code=2))
+        self.quick("S1", {"A": "FAIL"}, env="staging")
+        self.quick("T2", {"A": "PASS"})  # chạy sau cùng, trước đây được chọn làm kết quả của staging
+        runs = ("--run", "T1", "--run", "S1", "--run", "T2")
+        self.assertIn("Nhánh 5b có kết quả ở nhiều môi trường (staging, testing)", self.report(*runs, code=2))
+        text = self.report(*runs, "--environment", "staging")
+        for part in ("Môi trường: staging", "| A | FAIL | x | thấy A |", "| PASS | 0 |", "| FAIL | 1 |",
+                     "| B | CHƯA KẾT LUẬN | x | PASS ở testing, chưa chạy trên staging |"):
+            self.assertIn(part, text)
+        self.quick("API", {"A": "PASS"}, branch="5a")  # mỗi nhánh một môi trường thì không mâu thuẫn, tiêu đề ghi rõ từng nhánh
+        self.assertIn("Môi trường: 5a testing, 5b staging", self.report("--run", "API", "--run", "S1"))
+
+    def test_missing_build_never_counts_for_the_target(self):
+        self.quick("R1", {"A": "PASS", "B": "FAIL"}, build="")
+        text = self.report("--run", "R1", "--build", "B2")
+        for part in ("| PASS | 0 |", "| FAIL | 0 |", "| A | CHƯA KẾT LUẬN | x | PASS, nguồn không ghi build |",
+                     "| B | CHƯA KẾT LUẬN | x | FAIL, nguồn không ghi build |", "cho 0/2 case trên build B2"):
+            self.assertIn(part, text)
+        text = self.report("--run", "R1")  # không hỏi về build nào thì vẫn đếm, kèm cảnh báo
+        self.assertIn("| PASS | 1 |", text)
+        self.assertIn("2 kết quả không ghi build", text)
+
+    def test_retest_without_expected_is_not_a_fix(self):
+        for number, (before, after, group) in enumerate((("", "", "cần đối soát"), ("x", "", "cần đối soát"),
+                                                         ("", "x", "cần đối soát"), ("x", "x", "hết lỗi")), 1):
+            base, again = f"B{number}", f"A{number}"
+            row = dict(case_id="A", branch="5b", run_id=base, status="FAIL", expected=before)
+            (self.folder / "goc.json").write_text(json.dumps([row]))
+            planned = self.retest("plan", "goc.json", "--base", base, "--run", again, "--branch", "5b", "--build", "B2")
+            self.assertEqual("1 case chưa có expected" in planned, not before)
+            self.quick(again, {"A": "PASS"}, build="B2")
+            file = self.folder / f"runs/{again}/results.csv"
+            if not after:  # bộ test tự động nhập không kèm --cases thì cột expected trống
+                file.write_text(file.read_text().replace(",PASS,x,", ",PASS,,"))
+            text = self.retest("compare", "--run", again)
+            self.assertIn(f"Retest của {base}: 1 {group} (A)", text)
+            data = json.loads((self.folder / f"runs/{again}/comparison.json").read_text())
+            self.assertEqual((list(data["outcomes"]), data["cases"][0]["comparable"]), ([group], group == "hết lỗi"))
+            self.assertEqual("thiếu expected" in text, group != "hết lỗi")
+            self.assertIn(f"So với run gốc: 1 {group}", self.report("--run", again))
+
+    def test_branch_only_variants_still_make_one_case(self):
+        self.quick("API", {"A": "FAIL", "B": "PASS", "C": "PASS"}, branch="5a")
+        for browser, results in (("chromium", dict.fromkeys("ABC", "PASS")), ("firefox", {"A": "PASS", "B": "PASS", "C": "FAIL"})):
+            self.record("UI", *(dict(case_id=k, variant=f"Project={browser}", status=s, actual="thấy", expected="x", evidence=self.proof("UI"))
+                                for k, s in results.items()), flags=("--branch", "5b", "--env", "testing", "--build", "B1"))
+        for scope in ("case_id,role,variant\nA,,\nB,,\nC,,\n", "case_id,branch\nA,5a 5b\nB,5a 5b\nC,5a 5b\n"):
+            (self.folder / "scope.csv").write_text(scope)
+            text = self.report("--run", "API", "--run", "UI", "--scope", "work/QA-1/scope.csv")
+            for part in ("| Tổng case trong scope | 3 |", "| PASS | 1 |", "| FAIL | 2 |", "| A | FAIL | x | 5a FAIL: thấy A · 5b Project=chromium PASS",
+                         "5b Project=firefox FAIL: thấy"):
+                self.assertIn(part, text)
+        self.record("UI2", dict(case_id="A", status="PASS", actual="thấy", expected="x", evidence=self.proof("UI2")),
+                    flags=("--branch", "5b", "--env", "testing", "--build", "B1"))  # chạy tay, không ghi biến thể
+        text = self.report("--run", "API", "--run", "UI", "--run", "UI2", "--scope", self.scope("case_id\nA\n"))
+        self.assertIn("| PASS | 0 |", text)
+        self.assertIn("| A | FAIL | x | 5a FAIL: thấy A · 5b PASS · 5b Project=chromium PASS", text)
+        # Chỉ một nhánh thì mỗi biến thể vẫn đứng riêng, scope để trống biến thể được hiểu là mọi biến thể đã chạy.
+        (self.folder / "scope.csv").write_text("case_id,role,variant\nA,,Project=chromium\nA,,\nC,,\nD,,\n")
+        text = self.report("--run", "UI", "--scope", "work/QA-1/scope.csv")
+        for part in ("| Tổng case trong scope | 5 |", "| PASS | 3 |", "| C (Project=firefox) | FAIL |", "| D | THIẾU KẾT QUẢ |"):
+            self.assertIn(part, text)
+        self.assertIn("Scope trùng", self.report("--run", "UI", "--scope", self.scope("case_id\nA\nA\n"), code=2))
 
     def test_retest_groups_and_router_read_the_shared_file(self):
         self.quick("R1", {"A": "FAIL", "B": "FAIL", "C": "FAIL", "D": "BLOCKED", "E": "PASS"})

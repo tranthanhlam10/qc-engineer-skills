@@ -1,6 +1,8 @@
 {
   "schema_version": 1,
   "note": "Phân loại sơ bộ lỗi test theo thông báo, xét từ trên xuống. Chỉ product giữ trạng thái FAIL, nhóm khác chuyển REVIEW để người xem lại. Cú pháp JSON để đọc bằng thư viện chuẩn Python.",
+  "ignore_note": "ignore_parameters là tên tham số đổi sau mỗi lần chạy, như thời gian hoặc mã ngẫu nhiên, không tính vào biến thể. Tham số Allure đánh dấu excluded đã tự bỏ.",
+  "ignore_parameters": [],
   "rules": [
     {"cause": "product", "pattern": "^(Error: )?expect\\(|AssertionError|Schema validation failed"},
     {"cause": "environment", "pattern": "not Ready after|ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|net::ERR_|Transport closed|(status|HTTP|code)\\D{0,20}50[234]\\b|\\[ioredis\\]|NOAUTH|WRONGPASS|Access denied for user"},

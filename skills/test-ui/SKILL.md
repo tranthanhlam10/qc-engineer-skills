@@ -27,6 +27,7 @@ Chạy đầy đủ mọi UI case áp dụng được, xác nhận đúng từng
 1. Đọc tối thiểu header và các dòng testcase thuộc phạm vi; không tải hay diễn giải lại toàn bộ workbook.
 2. Mặc định chạy toàn bộ case UI trong phạm vi; trạng thái cũ không được dùng làm bằng chứng cho lần chạy mới. Chỉ bỏ qua case ghi rõ ngoài phạm vi/disabled hoặc không thể thực thi bằng UI.
    - Case đã tự động hóa và assertion đã được review là kiểm đủ expected: chạy bằng bộ tự động trên đúng build, rồi từ gốc repo chạy `python3 scripts/import-results.py --ticket <TICKET> --run <RUN> --branch 5b --env <testing|staging> --build <BUILD> --cases <FILE_TC> --reviewed --input <allure-results hoặc file .xml>`. Chỉ mở trình duyệt cho case FAIL, REVIEW hoặc chưa tự động hóa.
+   - Bộ test chạy nhiều trình duyệt mà file JUnit không ghi trình duyệt thì mỗi trình duyệt một run, thêm `--variant browser=firefox`.
    - Case tự động chưa được review assertion thì vẫn chạy trên trình duyệt, nhập không kèm `--reviewed`. Không lấy PASS của bộ tự động làm kết luận.
 3. Nhóm case có cùng màn hình, precondition và dữ liệu; chạy ưu tiên cao trước, thao tác chỉ đọc trước, thao tác thay đổi dữ liệu sau, thao tác rủi ro cuối cùng.
 4. Đăng nhập một lần, kiểm tra đúng môi trường và role, rồi tái sử dụng session. Nếu session hết hạn, chỉ đăng nhập lại một lần.

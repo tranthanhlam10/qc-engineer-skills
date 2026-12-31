@@ -27,7 +27,7 @@ Run gốc chỉ có trên Sheet hoặc file cũ thì chuẩn hóa thành mảng 
 
 Chỉ chạy case trong plan theo execute-testcases cho 5a hoặc test-ui cho 5b. Backend cần runbook và MCP đúng flow, UI cần URL, browser và phiên đúng role. Trình preview và chờ xác nhận trước thao tác ghi ngoài.
 
-Ghi kết quả bằng `scripts/record-results.py` theo mục Ghi kết quả của hai skill trên, hoặc `scripts/import-results.py` nếu chạy bằng bộ test tự động, với `--run R2-ui`. Thêm `--cases <FILE_TC>` bản hiện hành để phát hiện expected đã đổi. Bằng chứng phải nằm trong lượt mới, script từ chối file của run cũ và case ngoài plan.
+Ghi kết quả bằng `scripts/record-results.py` theo mục Ghi kết quả của hai skill trên, hoặc `scripts/import-results.py` nếu chạy bằng bộ test tự động, với `--run R2-ui`. Thêm `--cases <FILE_TC>` bản hiện hành để phát hiện expected đã đổi, thiếu expected ở một trong hai run thì chỉ xếp vào cần đối soát. Script báo biến thể khác run gốc thì chạy lại đúng biến thể đó. Run gốc không ghi biến thể thì chỉ thêm `--variant ""` khi đã xác nhận là cùng biến thể. Bằng chứng phải nằm trong lượt mới, script từ chối file của run cũ và case ngoài plan.
 
 ## 3. So sánh và dừng
 

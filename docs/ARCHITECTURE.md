@@ -317,18 +317,24 @@ Case không chạy được vẫn cần một dòng `BLOCKED` kèm lý do, nếu
 | PASS hoặc FAIL không có file bằng chứng, file trống, hoặc lấy chính file báo cáo làm bằng chứng | Không ghi, in lý do |
 | Expected có ba ý nhưng actual chỉ trả lời một | Không ghi PASS. Bổ sung ý còn thiếu hoặc ghi `REVIEW` |
 | Actual chung chung như "OK", "đúng" | Không ghi |
-| Bộ test tự động PASS nhưng không có assertion, hoặc ít assertion hơn số ý của expected | Chuyển thành `REVIEW` |
+| Bộ test tự động PASS nhưng không có assertion, ít assertion hơn số ý của expected, hoặc nguồn không ghi số assertion | Chuyển thành `REVIEW`. Đã rà bộ test kiểm đủ expected thì nhập kèm `--reviewed` |
 | Backend FAIL, UI PASS cùng một case | Báo cáo tính là FAIL |
 | Kết quả trên build cũ | Chưa kết luận, trừ khi bạn đồng ý dùng lại bằng `--reuse "B1=lý do"` |
+| Kết quả không ghi build hoặc môi trường, trong khi báo cáo hỏi về một build hay môi trường cụ thể | Chưa kết luận |
+| Kết quả ở testing, báo cáo cho staging | Không tính. Một nhánh có nhiều môi trường thì phải chọn bằng `--environment` |
+| Lỗi trên Firefox, retest chỉ chạy Chromium | Không nhận kết quả đó, case gốc vẫn là chưa chạy lại |
+| Retest thiếu expected ở lượt gốc hoặc lượt mới | Xếp vào cần đối soát, không tính là hết lỗi |
 
 Script đếm số ý theo chỗ xuống dòng hoặc dấu `;` trong expected. Bằng chứng nằm ngoài ticket được chép vào `runs/<RUN>/evidence/`, trừ file trên 20 MB, video và trace của bộ test tự động.
 
 Với bộ test tự động, chỉ lỗi khớp luật lỗi sản phẩm giữ `FAIL`. Lỗi môi trường, lỗi test và lỗi chưa rõ chuyển thành `REVIEW` để người xem lại. Luật nằm ở [failure-rules.yaml](../config/failure-rules.yaml).
 
+Biến thể lấy từ tham số của test, ví dụ `Project=firefox`, kể cả khi lượt đó chỉ chạy một trình duyệt. Tham số đổi sau mỗi lần chạy thì khai báo ở `ignore_parameters` trong cùng file. Nguồn không ghi trình duyệt, hoặc lượt gốc lấy từ Sheet không ghi biến thể, thì đặt bằng `--variant`. Nhiều test dùng chung một mã case được đánh số `#1`, `#2`.
+
 ### Báo cáo tính thế nào
 
 - Pass rate = PASS / (PASS + FAIL). Execution rate = (PASS + FAIL) / tổng case trong phạm vi. Không xác định được phạm vi thì ghi N/A.
-- Case cần cả backend và UI chỉ PASS khi cả hai PASS.
+- Case cần cả backend và UI chỉ PASS khi cả hai PASS. UI chạy nhiều trình duyệt thì mọi trình duyệt đều phải PASS.
 - Retest 5/5 chỉ kết luận cho năm case đó, không thành PASS của cả release.
 - Expected đã đổi sau khi chạy, hoặc PASS không mở được bằng chứng, thì vào nhóm chưa kết luận.
 - File `.csv` cùng tên nối từng kết luận với lượt chạy, build, expected và bằng chứng.
@@ -359,7 +365,7 @@ Bản sinh ra là bản nháp. Go hoặc No-Go vẫn do người có trách nhi�
 | [step-dependencies.yaml](../config/step-dependencies.yaml) | Đầu vào bắt buộc, quyền và đầu ra của từng bước |
 | [models.yaml](../config/models.yaml) | Model và MCP có trên từng agent |
 | [quota-policy.yaml](../config/quota-policy.yaml) | Ngưỡng quota |
-| [failure-rules.yaml](../config/failure-rules.yaml) | Luật phân loại lỗi của bộ test tự động |
+| [failure-rules.yaml](../config/failure-rules.yaml) | Luật phân loại lỗi của bộ test tự động và tham số không tính vào biến thể |
 
 **Hai cách đo token.** `session-usage.py` đọc file phiên trên máy nên có số ngay, nhưng chỉ theo phiên. `usage-report.py` ghi theo ticket, bước và lượt chạy, nhưng agent phải tự nhập số. Số chưa đo để `null`, không ghi 0. Quy ước nằm ở [usage.md](../rules/usage.md).
 
@@ -393,6 +399,17 @@ Số liệu theo [danh sách server](../mcp/servers.redacted.json) và [lần ki
 
 - Thông tin đăng nhập nằm trong cấu hình trên máy, ngoài Git. Antigravity đọc Confluence qua wrapper lấy cấu hình của Codex. Đổi token Codex xong thì mở lại phiên Antigravity và Claude Code.
 - Server DB, Redis, Solr và Airflow dùng script khởi chạy cùng file secret trên máy, nên đổi máy thì phải cấu hình lại.
+
+### Kiểm tra kết nối MCP
+
+Chạy `python3 scripts/mcp-doctor.py` từ gốc repo với Python 3.11 trở lên để kiểm 14 MCP QC của ba cấu hình local. Lệnh khởi động các server stdio đã cấu hình, gọi tools/list và thao tác đọc cơ bản. Không in dữ liệu trả về. Không đo quyền ghi hoặc trạng thái plugin của ứng dụng đang mở.
+
+```bash
+python3 scripts/mcp-doctor.py --agent antigravity --server jira --ticket QA-101
+python3 scripts/mcp-doctor.py --agent codex --server mysql_testing --server airflow_testing
+```
+
+Với Wiki và Sheets truyền --page và --sheet theo ID. Thiếu ID tương ứng hoặc thiếu --ticket cho Jira thì chỉ kiểm công cụ (TOOL_ONLY). Mã thoát 1 nếu có lỗi. AUTH cần kiểm đăng nhập, DENIED cần đối chiếu quyền, TIMEOUT cần kiểm kết nối, KUBE_LOOKUP và POD_ERROR cần kiểm đường tới cluster và pod. Đọc đúng tài nguyên trong agent trước khi xác nhận quyền với router.
 - `generate-jira-bugs` có đường chạy CLI riêng, dùng file `.env` trên máy và đã được Git bỏ qua.
 - `codex mcp list` có thể in ra thông tin nhạy cảm. Chỉ chạy khi cần, không dán vào ticket hay báo cáo.
 

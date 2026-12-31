@@ -28,6 +28,12 @@ Nhập ticket và chọn bước dùng script trước, AG Neon Low khi cần ma
 4. Khi bàn giao, ghi phiên bản nguồn, ID đã xử lý, phần còn lại, lý do đổi và link evidence vào HANDOFF. Ghi token, thời gian và lượt sửa theo [usage](usage.md). So sánh tổng chi phí đến khi đạt trên cùng mẫu.
 5. Chọn model lúc mở phiên, `scripts/brief.py` in sẵn gợi ý theo bảng trên. Đổi model giữa phiên thường làm mất cache nên phải đọc lại cả phiên. Khi cần đổi, làm xong phần đang dở, cập nhật HANDOFF rồi mở phiên mới.
 
+## Chọn trong Orca
+
+Router đọc `orca` trong [skill-routing.yaml](../config/skill-routing.yaml). Profile xác định bước cần chạy. L1, L2, L3 lần lượt dùng low, medium, high. L0 chỉ chạy script. `orca_candidate` là cờ ứng viên cho agent được chọn, có thể xuất hiện khi `model_id` vẫn null. Tuân theo trạng thái và [quy trình mở worker](../skills/qc-pipeline/SKILL.md).
+
+Ví dụ bước 2 thông thường dùng `--agent claude --model claude-sonnet-5-5 --effort medium`. Với AG Neon Medium, Orca dùng `--agent antigravity --model gemini-4-neon --effort medium`. Hậu tố effort trong danh sách dưới đây dành cho CLI agy.
+
 ## ID để chọn trong CLI
 
 - AG dùng `gemini-4-neon-low`, `gemini-4-neon-medium`, `gemini-4-neon-high`, `claude-sonnet-5-5-low`, `claude-sonnet-5-5-medium`, `claude-sonnet-5-5-high`, `claude-opus-5-5-high`. Đã đối chiếu danh sách agy models ngày 21/12.

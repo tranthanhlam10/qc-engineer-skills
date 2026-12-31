@@ -4,14 +4,15 @@
 Mặc định đọc work/<TICKET>/runs/<RUN>/results.csv. Ghi kèm một file CSV để truy từng kết luận về nguồn.
 """
 import argparse
+from collections import Counter
 import csv
 from pathlib import Path
 import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
-from qc_results import (CAUSES, FIELDS, KEY, ROOT, evidence, evidence_links, follow_up, free_document, identity,
-                        is_blank, label, latest, md, outcomes, read_cases, read_plan, read_rows, same_text, short, tally,
+from qc_results import (CAUSES, FIELDS, KEY, ROOT, evidence, evidence_links, find_case, follow_up, free_document,
+                        identity, is_blank, label, latest, md, outcomes, read_cases, read_plan, read_rows, same_text, short, tally,
                         timestamp)
 
 UNSURE, MISSING = "CHƯA KẾT LUẬN", "THIẾU KẾT QUẢ"
@@ -45,6 +46,23 @@ def target_build(args, runs):
     return args.build or next(iter(builds), None)
 
 
+def target_environment(args, runs):
+    """Môi trường ghi ở tiêu đề. Dừng khi không có kết quả ở môi trường cần kết luận hoặc một nhánh có nhiều môi trường."""
+    found = {}
+    for row in (r for rows in runs.values() for r in rows if r.get("environment")):
+        found.setdefault(row.get("branch") or "", set()).add(row["environment"])
+    names = sorted(set().union(*found.values()))
+    if args.environment:
+        if names and args.environment not in names:
+            raise ValueError(f"Môi trường không khớp: nguồn có {', '.join(names)}, yêu cầu {args.environment}")
+        return args.environment
+    for branch, several in found.items():
+        if len(several) > 1:
+            raise ValueError(f"{f'Nhánh {branch}' if branch else 'Nguồn'} có kết quả ở nhiều môi trường ({', '.join(sorted(several))}). "
+                             "Thêm --environment để chọn môi trường cần kết luận")
+    return names[0] if len(names) == 1 else ", ".join(f"{b} {min(e)}".strip() for b, e in sorted(found.items()))
+
+
 def reused(values):
     """BUILD=lý do. Người dùng đã đánh giá phạm vi thay đổi và cho dùng lại kết quả của build đó."""
     found = {}
@@ -56,15 +74,37 @@ def reused(values):
     return found
 
 
+def group(runs, named):
+    """Kết quả theo case, role, biến thể rồi theo nhánh.
+
+    Biến thể thường chỉ có nghĩa ở một nhánh, ví dụ trình duyệt của UI. Hai nhánh không có biến thể nào chung thì gộp
+    thành một case, để backend FAIL không bị tách khỏi UI PASS. named là các case mà scope đã ghi rõ biến thể.
+    """
+    found, slots = {}, {}
+    for rows in runs.values():
+        for key, row in latest(rows).items():
+            found.setdefault(key[:2], {}).setdefault(row.get("branch") or "", {}).setdefault(key[2], []).append(row)
+    for case, branches in found.items():
+        merge = len(branches) > 1 and case not in named and not set.intersection(*map(set, branches.values())) - {""}
+        for branch, variants in branches.items():
+            for variant, rows in variants.items():
+                part = f"{branch} {variant}".strip() if merge and len(variants) > 1 else branch
+                slots.setdefault((*case, "" if merge else variant), {})[part] = rows
+    return slots
+
+
 def required_branches(rows, slots):
     """Các case trong phạm vi và nhánh bắt buộc của từng case, lấy từ cột branch nếu có."""
+    twice = [label(key) for key, times in Counter(map(identity, rows)).items() if times > 1]
+    if twice:
+        raise ValueError(f"Scope trùng case/role/variant: {', '.join(twice)}")
     scope = {}
-    for row in rows:
-        # File test case không có cột role và biến thể thì lấy theo các tổ hợp đã chạy.
+    # Dòng ghi rõ biến thể nhận trước. Dòng để trống biến thể thì lấy các biến thể đã chạy còn lại.
+    for row in sorted(rows, key=lambda r: not r.get("variant")):
+        case, role, variant = identity(row)
         exact = "role" in row or "variant" in row
-        for key in [identity(row)] if exact else [k for k in slots if k[0] == row["case_id"]] or [identity(row)]:
-            if key in scope:
-                raise ValueError(f"Scope trùng case/role/variant: {label(key)}")
+        for key in [k for k in slots if k[0] == case and (not exact or k[1] == role) and variant in ("", k[2])
+                    and k not in scope] or [(case, role, variant)]:
             scope[key] = re.findall(r"5[ab]", row.get("branch") or "")
     return scope
 
@@ -74,6 +114,7 @@ def analyze(args):
     more = [Path(args.results).resolve().parent] if args.results else []
     runs, other_runs = load_runs(args, folder)
     build, reuse = target_build(args, runs), reused(getattr(args, "reuse", None))
+    where = target_environment(args, runs)
     listed = read_cases(args.scope) if args.scope else None
     expected = {identity(r): r.get("expected") for r in listed or []}
 
@@ -83,7 +124,7 @@ def analyze(args):
         status, why = "FAIL" if raw == "BUG" and args.bug_means_fail else raw, row.get("actual") or ""
         if status not in ORDER:
             return UNSURE, CAUSES.get(row.get("cause")) or why or f"nguồn ghi {raw or 'trống'}"
-        now = expected.get(identity(row)) or expected.get((row["case_id"], "", ""))
+        now = find_case(expected, identity(row))
         changed = bool(now and row.get("expected")) and not same_text(now, row["expected"])
         files, links, bad = evidence(row, folder, *more)
         if status == "PASS" and not files and not links:
@@ -92,10 +133,16 @@ def analyze(args):
             return UNSURE, "PASS theo expected cũ, expected đã đổi"
         return status, why + (" (expected đã đổi, cần đối soát)" if changed and status == "FAIL" else "")
 
-    slots = {}
-    for rows in runs.values():
-        for key, row in latest(rows).items():
-            slots.setdefault(key, {}).setdefault(row.get("branch") or "", []).append(row)
+    def off_target(row):
+        """Vì sao kết quả này không nói lên môi trường, build cần kết luận. Rỗng là dùng được."""
+        place, made = row.get("environment"), row.get("build")
+        if args.environment and place != args.environment:
+            return f" ở {place}, chưa chạy trên {args.environment}" if place else ", nguồn không ghi môi trường"
+        if build and made != build and made not in reuse:
+            return f" ở build {made}, chưa chạy lại trên {build}" if made else ", nguồn không ghi build"
+        return ""
+
+    slots = group(runs, {identity(r)[:2] for r in listed or [] if r.get("variant")})
     scope = None if listed is None else required_branches(listed, slots)
     if not slots and scope is None:
         raise ValueError("Không có kết quả thuộc run và chưa xác định scope")
@@ -105,21 +152,21 @@ def analyze(args):
         parts = {}
         for branch, rows in slots.get(key, {}).items():
             # Build đích luôn được ưu tiên, kế đến build được phép dùng lại.
-            usable = [r for r in rows if r.get("build") == build] or [r for r in rows if r.get("build") in reuse]
-            row = latest(usable or rows)[key]
+            usable = [r for r in rows if not off_target(r)]
+            [row] = latest([r for r in usable if r.get("build") == build] or usable or rows).values()
             status, why = judge(row)
-            if not usable and build and len(runs) > 1:
-                status, why = UNSURE, f"{status} ở build {row.get('build') or 'chưa ghi'}, chưa chạy lại trên {build}"
+            if not usable:
+                status, why = UNSURE, f"{status}{off_target(row)}"
             parts[branch] = status, why, row
         if parts and scope:
-            parts.update({b: (UNSURE, "chưa có kết quả", {}) for b in scope[key] if b not in parts})
+            parts.update({b: (UNSURE, "chưa có kết quả", {}) for b in scope[key] if not any(p.startswith(b) for p in parts)})
         parts = dict(sorted(parts.items()))
         status = min((p[0] for p in parts.values()), key=ORDER.index, default=MISSING)
         why = [w if len(parts) == 1 else f"{b}: {w}" if s == UNSURE else f"{b} {s}" + (f": {w}" if w and s != "PASS" else "")
                for b, (s, w, _) in parts.items()]
         rows = [r for _, _, r in parts.values() if r]
         cases.append(dict(key=key, status=status, why=" · ".join(why), rows=rows, expected=next(filter(None, (
-            r.get("expected") for r in rows)), None) or expected.get(key) or expected.get((key[0], "", ""))))
+            r.get("expected") for r in rows)), None) or find_case(expected, key)))
 
     used = [r for c in cases for r in c["rows"]]
     proof = lambda rows, kind: any(evidence(r, folder, *more)[kind] for r in rows)
@@ -133,8 +180,10 @@ def analyze(args):
     ) if names]
     for name, why in reuse.items():
         notes.append(f"Dùng lại {sum(r.get('build') == name for r in used)} kết quả của build {name}. Lý do: {why}.")
-    if any(not r.get("build") for r in used):
-        notes.append("Build chưa xác minh ở một số dòng execution vì nguồn thiếu cột/giá trị build.")
+    for field, name in (("environment", "môi trường"), ("build", "build")):
+        blank = sum(not r.get(field) for r in used)
+        if blank:
+            notes.append(f"{blank} kết quả không ghi {name}. Xác minh rồi điền vào nguồn trước khi kết luận cho một {name} cụ thể.")
     if scope is None:
         notes.append("Coverage gap: chưa xác định tập case trong scope; không tính được execution rate.")
     elif not any(scope.values()) and len({b for s in slots.values() for b in s}) > 1:
@@ -142,7 +191,7 @@ def analyze(args):
     summary = [dict(run=name, plan=read_plan(folder / "runs" / name), rows=latest(rows), first=(rows or [{}])[0],
                     judged=[dict(status="REVIEW" if s == UNSURE else s) for s, _ in map(judge, latest(rows).values())])
                for name, rows in runs.items()]
-    return dict(folder=folder, more=more, build=build, scope=scope, cases=cases, notes=notes, runs=summary, other_runs=other_runs,
+    return dict(folder=folder, more=more, build=build, where=where, scope=scope, cases=cases, notes=notes, runs=summary, other_runs=other_runs,
                 bugs=read_rows(args.bugs, ("issue", "severity", "is_open")) if args.bugs else None)
 
 
@@ -179,11 +228,9 @@ def render(args, data, start):
     count = {name: sum(c["status"] == name for c in cases) for name in BUCKETS}
     passed, failed = count["PASS"], count["FAIL"]
     total = len(scope) if scope is not None else None
-    used = [r for c in cases for r in c["rows"]]
-    where = args.environment or ", ".join(sorted({r["environment"] for r in used if r.get("environment")}))
     sources = [str(args.results)] if args.results else [f"work/{args.ticket}/runs/{r['run']}/results.csv" for r in data["runs"]]
     lines = [f"# QA sign-off · {md(args.ticket)} · bản nháp", "",
-             f"- Run: {', '.join('`' + md(r['run']) + '`' for r in data['runs'])} · Môi trường: {md(where)} · Build đích: {md(data['build'])}",
+             f"- Run: {', '.join('`' + md(r['run']) + '`' for r in data['runs'])} · Môi trường: {md(data['where'])} · Build đích: {md(data['build'])}",
              f"- Nguồn execution: {', '.join('`' + md(s) + '`' for s in sources)} · Scope: `{md(args.scope) if args.scope else 'chưa xác định'}`",
              f"- Nguồn bug: `{md(args.bugs)}`" if args.bugs else "- Nguồn bug: chưa có",
              f"- Mapping BUG → FAIL: {'đã xác nhận' if args.bug_means_fail else 'không áp dụng'}",
@@ -234,8 +281,8 @@ def main():
     p.add_argument("--run", required=True, action="append", help="Run cần báo cáo, lặp lại để gộp backend, UI và retest")
     p.add_argument("--scope", help="File test case .csv hoặc .md, hoặc CSV gồm case_id, role, variant, branch")
     p.add_argument("--results", help="CSV từ nguồn khác, ví dụ bản xuất từ Sheet. Bỏ trống thì đọc run trong workspace")
-    p.add_argument("--environment")
-    p.add_argument("--build", help="Build cần kết luận")
+    p.add_argument("--environment", help="Môi trường cần kết luận. Kết quả ở môi trường khác hoặc không ghi môi trường thì không tính")
+    p.add_argument("--build", help="Build cần kết luận. Kết quả ở build khác hoặc không ghi build thì không tính")
     p.add_argument("--reuse", action="append", metavar="BUILD=LÝ DO", help="Cho dùng lại kết quả của build cũ")
     p.add_argument("--bugs", help="CSV snapshot bug đã đối soát")
     p.add_argument("--bug-means-fail", action="store_true")
