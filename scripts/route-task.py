@@ -460,6 +460,8 @@ def route(a, folder, config, agents):
     quota = quotas(folder, a.quota, agents, out["warnings"])
     out["quota"] = {name: quota[name] for name in pair}
     eligible = []
+    verified_servers = {(agent, server.replace("-", "_")) for value in a.verified_mcp
+                        for agent, sep, server in [value.partition("=")] if sep}
     for name in pair:
         reasons = []
         if name in a.exclude:
@@ -471,8 +473,9 @@ def route(a, folder, config, agents):
         for m in a.require_mcp:
             if m.replace("-", "_") not in installed:
                 reasons.append(f"Thiếu MCP {m}")
-            elif f"{name}={m}" not in a.verified_mcp:
-                reasons.append(f"Chưa xác minh quyền MCP {m}")
+            elif (name, m.replace("-", "_")) not in verified_servers:
+                reasons.append(f"Chưa xác minh quyền MCP {m}. Thử đọc đúng nguồn trong phiên {name}. "
+                               f"Nếu thành công, chạy lại với --verified-mcp {name}={m}. Quyền ghi kiểm riêng.")
         if quota[name]["action"] == "exhausted":
             reasons.append("Đã hết quota")
         if reasons:

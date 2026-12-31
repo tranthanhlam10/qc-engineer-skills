@@ -8,6 +8,16 @@ Trả lời và viết tài liệu bằng tiếng Việt, ngắn gọn, dễ hi�
 - Chỉ dùng MCP đã cấu hình để đọc hoặc ghi Jira, Google Sheets, Confluence và cơ sở dữ liệu. Nếu thiếu công cụ hoặc quyền, báo rõ bước bị chặn.
 - Dùng dữ liệu kiểm thử tổng hợp. Loại thông tin đăng nhập và dữ liệu khách hàng khỏi file bàn giao.
 
+## Kiểm tra MCP khi nhận bước
+
+- Trước khi dùng MCP chưa kiểm trong phiên này, chạy từ gốc repo `python3 scripts/mcp-doctor.py --agent codex --server jira --ticket QA-101` với agent, server và ID thật của bước. Agent gồm codex, antigravity, claude_code. Có thể lặp --server. Với google_sheets thêm --sheet ID, confluence thêm --page ID. Bỏ qua bước này nếu vừa đọc đúng đối tượng thành công. Không quét cả staging khi chỉ cần testing.
+- READ_OK xác nhận lệnh đọc cơ bản qua cấu hình local. TOOL_ONLY chỉ xác nhận có công cụ. Vẫn phải kiểm đúng đối tượng trong phiên trước khi xác nhận router. Nếu doctor lỗi, ưu tiên kết quả đọc trực tiếp bằng MCP phiên hiện tại và báo rõ chênh lệch. Không lấy lỗi server không liên quan làm lý do chặn bước.
+
+- Chỉ kiểm nguồn cần dùng cho bước này. Khi router báo chưa xác minh, agent thực thi tự thử đọc trong phiên hiện tại trước khi hỏi người dùng. Dùng đúng issue, pageId, tab và vùng Sheet hoặc bảng theo runbook. Tận dụng lần đọc đầu vào vừa thành công để tránh gọi lại.
+- Sau khi đọc thành công các nguồn cần thiết trên server đó, truyền `--verified-mcp AGENT=SERVER` khi chạy lại router. Đổi agent, phiên, môi trường hoặc nguồn thì kiểm lại phần thay đổi. Quyền đọc và xác nhận ghi là hai việc riêng.
+- Thiếu tool trong phiên thì kiểm plugin và cấu hình đã nạp. Với ImportError, Transport closed hoặc timeout, kiểm khởi động và kết nối trước. Với 401 kiểm đăng nhập, với 403 kiểm tài khoản và quyền trên đúng đối tượng. Với 404 kiểm ID và khả năng tài nguyên bị ẩn. Chỉ yêu cầu cấp quyền khi có căn cứ.
+- Nếu bị chặn, ghi agent, server, tài nguyên, thao tác và lỗi đã ẩn thông tin nhạy cảm trong HANDOFF. Tiếp tục phần độc lập hoặc chuyển sang agent được phép đã kiểm được cùng nguồn.
+
 ## Ghi ra hệ thống ngoài
 
 - Trước mọi thao tác ghi ra hệ thống ngoài, **trình bày bản xem trước và chờ người dùng xác nhận**. Quy tắc này áp dụng cả khi skill mô tả bước ghi tự động.

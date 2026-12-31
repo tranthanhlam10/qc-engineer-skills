@@ -399,6 +399,17 @@ Số liệu theo [danh sách server](../mcp/servers.redacted.json) và [lần ki
 
 - Thông tin đăng nhập nằm trong cấu hình trên máy, ngoài Git. Antigravity đọc Confluence qua wrapper lấy cấu hình của Codex. Đổi token Codex xong thì mở lại phiên Antigravity và Claude Code.
 - Server DB, Redis, Solr và Airflow dùng script khởi chạy cùng file secret trên máy, nên đổi máy thì phải cấu hình lại.
+
+### Kiểm tra kết nối MCP
+
+Chạy `python3 scripts/mcp-doctor.py` từ gốc repo với Python 3.11 trở lên để kiểm 14 MCP QC của ba cấu hình local. Lệnh khởi động các server stdio đã cấu hình, gọi tools/list và thao tác đọc cơ bản. Không in dữ liệu trả về. Không đo quyền ghi hoặc trạng thái plugin của ứng dụng đang mở.
+
+```bash
+python3 scripts/mcp-doctor.py --agent antigravity --server jira --ticket QA-101
+python3 scripts/mcp-doctor.py --agent codex --server mysql_testing --server airflow_testing
+```
+
+Với Wiki và Sheets truyền --page và --sheet theo ID. Thiếu ID tương ứng hoặc thiếu --ticket cho Jira thì chỉ kiểm công cụ (TOOL_ONLY). Mã thoát 1 nếu có lỗi. AUTH cần kiểm đăng nhập, DENIED cần đối chiếu quyền, TIMEOUT cần kiểm kết nối, KUBE_LOOKUP và POD_ERROR cần kiểm đường tới cluster và pod. Đọc đúng tài nguyên trong agent trước khi xác nhận quyền với router.
 - `generate-jira-bugs` có đường chạy CLI riêng, dùng file `.env` trên máy và đã được Git bỏ qua.
 - `codex mcp list` có thể in ra thông tin nhạy cảm. Chỉ chạy khi cần, không dán vào ticket hay báo cáo.
 

@@ -65,6 +65,13 @@ class Route(unittest.TestCase):
         self.assertEqual(d["recommended_agent"], "codex")
         self.assertIsNone(d["fallback_agent"])
 
+    def test_mcp_alias_preserves_agent_scope(self):
+        for required, verified in (("google_sheets", "google-sheets"), ("google-sheets", "google_sheets")):
+            result = self.go("--require-mcp", required, "--verified-mcp", "antigravity=" + verified)
+            self.assertEqual(result["recommended_agent"], "antigravity")
+            self.assertIsNone(result["fallback_agent"])
+            self.assertIn("--verified-mcp codex=", " ".join(result["excluded"]["codex"]))
+
     def test_build_and_browser(self):
         args = ["--environment", "testing", "--browser", "codex"]
         self.assertEqual(self.go(*args, skill="test-ui")["status"], "BLOCKED")
